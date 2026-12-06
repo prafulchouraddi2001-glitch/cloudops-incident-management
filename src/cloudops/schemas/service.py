@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from uuid import UUID
 
@@ -7,9 +8,8 @@ from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator
 class ServiceCreate(BaseModel):
     name: str = Field(min_length=1, max_length=150)
     slug: str = Field(min_length=1, max_length=150)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=2000)
     base_url: AnyHttpUrl
-    owner_id: UUID
 
     @field_validator("name", "slug")
     @classmethod
