@@ -46,7 +46,9 @@ def test_production_environment_is_case_insensitive(production_settings):
     assert settings.app_env == "Production"
 
 
-def test_development_configuration_preserves_existing_behavior():
+def test_development_configuration_preserves_existing_behavior(monkeypatch):
+    monkeypatch.delenv("APP_ENV", raising=False)
+
     settings = Settings(
         database_url="postgresql+psycopg://test:test@localhost/test",
         jwt_secret_key="test-secret",
