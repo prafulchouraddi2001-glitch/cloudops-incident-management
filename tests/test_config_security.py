@@ -59,3 +59,28 @@ def test_development_configuration_preserves_existing_behavior():
     assert settings.jwt_secret_key == "test-secret"
     assert settings.jwt_algorithm == "HS512"
     assert settings.debug is True
+
+
+@pytest.mark.parametrize(
+    "environment",
+    ["development", "test", "staging", "production"],
+)
+def test_supported_application_environments_are_accepted(
+    production_settings,
+    environment,
+):
+    settings = Settings(**(production_settings | {"app_env": environment}))
+
+    assert settings.app_env == environment
+
+
+@pytest.mark.parametrize(
+    "environment",
+    ["", "testing", "prod", "local", "invalid"],
+)
+def test_unsupported_application_environments_are_rejected(
+    production_settings,
+    environment,
+):
+    with pytest.raises(ValidationError, match="APP_ENV must be one of"):
+        Settings(**(production_settings | {"app_env": environment}))

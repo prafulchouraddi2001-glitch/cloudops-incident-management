@@ -31,7 +31,18 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self):
-        if self.app_env.strip().lower() != "production":
+        environment = self.app_env.strip().lower()
+        supported_environments = {
+            "development",
+            "test",
+            "staging",
+            "production",
+        }
+
+        if environment not in supported_environments:
+            raise ValueError("APP_ENV must be one of: development, test, staging, production")
+
+        if environment != "production":
             return self
 
         if self.debug:
