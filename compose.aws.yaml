@@ -1,0 +1,9 @@
+services:
+  worker:
+    command:
+      - celery
+      - -A
+      - cloudops.workers.celery_app:celery_app
+      - worker
+      - --loglevel=INFO
+      - --concurrency=2

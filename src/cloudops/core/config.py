@@ -1,6 +1,6 @@
-
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +28,55 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def validate_production_security(self):
+        if self.app_env.strip().lower() != "production":
+            return self
+
+        if self.debug:
+            raise ValueError("DEBUG must be false in production")
+
+        if self.jwt_algorithm != "HS256":
+            raise ValueError("JWT_ALGORITHM must be HS256 in production")
+
+        secret = self.jwt_secret_key
+
+        if len(secret.encode("utf-8")) < 32:
+            raise ValueError("JWT_SECRET_KEY must contain at least 32 bytes in production")
+
+        insecure_secrets = {
+            "change_me",
+            "replace_with_a_secure_random_secret",
+            "secret",
+            "test-secret",
+            "your-secret-key",
+            "changeme",
+        }
+
+        if secret.strip().lower() in insecure_secrets:
+            raise ValueError("JWT_SECRET_KEY must not use a known placeholder in production")
+
+        return self
+
+    # Email notifications
+    smtp_host: str = "localhost"
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_sender_email: str = "no-reply@cloudops.local"
+    smtp_use_tls: bool = True
+    smtp_timeout_seconds: int = 10
+
+    # Notification delivery
+    notification_max_attempts: int = 5
+    notification_retry_delay_seconds: int = 60
+    notification_batch_size: int = 100
+    notification_lease_seconds: int = 60
+
+    # External alert ingestion rate limiting
+    alert_ingestion_rate_limit_requests: int = 60
+    alert_ingestion_rate_limit_window_seconds: int = 60
 
 
 @lru_cache

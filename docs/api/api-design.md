@@ -62,6 +62,7 @@ Base path: /api/v1/users
 - PATCH /{user_id}
 - DELETE /{user_id}
 
+
 ### 5.3 Service Management
 
 Base path: /api/v1/services
@@ -71,6 +72,8 @@ Base path: /api/v1/services
 - GET /{service_id}
 - PATCH /{service_id}
 - DELETE /{service_id}
+- POST /{service_id}/reactivate
+
 
 Service lifecycle rules:
 
@@ -80,6 +83,11 @@ Service lifecycle rules:
 - Only ADMIN can register or deactivate services.
 - ADMIN and authorized OPERATOR users can update service configurations.
 - Deactivated services can be reactivated by ADMIN.
+- Only ADMIN can reactivate deactivated services.
+- Reactivation sets is_active to true without deleting or recreating the service.
+- Reactivating an already-active service must be idempotent.
+- Successful reactivation must generate a SERVICE_REACTIVATED audit record.
+- Successful reactivation returns HTTP 200 with the updated service.
 
 ### 5.4 Health Monitoring
 

@@ -13,17 +13,20 @@ from cloudops.core.security import (
     verify_password,
 )
 from cloudops.models.user import User
+from cloudops.repositories.audit import create_audit_log
 from cloudops.repositories.auth import (
     create_refresh_token_session,
     create_user,
     get_refresh_token_session_by_hash,
+    get_refresh_token_session_by_hash_unlocked,
     get_role_by_name,
     get_user_by_email,
-        revoke_refresh_token_family,
+    revoke_refresh_token_family,
 )
 from cloudops.repositories.auth import (
     update_user_profile as update_user_profile_record,
 )
+from cloudops.repositories.user import lock_user_by_id
 from cloudops.schemas.auth import UserProfileUpdate, UserRegister
 
 
@@ -69,7 +72,7 @@ def register_user(db: Session, user_data: UserRegister) -> User:
 
     password_hash = hash_password(user_data.password)
 
-    return create_user(
+    user = create_user(
         db=db,
         email=str(user_data.email),
         full_name=user_data.full_name.strip(),
@@ -77,6 +80,32 @@ def register_user(db: Session, user_data: UserRegister) -> User:
         role=viewer_role,
     )
 
+    create_audit_log(
+        db=db,
+        actor_id=user.id,
+        action="USER_REGISTERED",
+        resource_type="USER",
+        resource_id=user.id,
+        metadata={"assigned_role": "VIEWER"},
+    )
+
+    return user
+
+def _audit_authentication_failure(
+    db: Session,
+    *,
+    action: str,
+    resource_type: str,
+    reason: str,
+) -> None:
+    create_audit_log(
+        db=db,
+        actor_id=None,
+        action=action,
+        resource_type=resource_type,
+        resource_id=None,
+        metadata={"reason": reason},
+    )
 
 def login_user(
     db: Session,
@@ -86,9 +115,33 @@ def login_user(
     user = get_user_by_email(db, email)
 
     if user is None or not verify_password(password, user.password_hash):
+        _audit_authentication_failure(
+            db,
+            action="AUTHENTICATION_FAILED",
+            resource_type="USER",
+            reason="INVALID_CREDENTIALS",
+        )
         raise InvalidCredentialsError("Invalid email or password.")
 
     if not user.is_active:
+        _audit_authentication_failure(
+            db,
+            action="AUTHENTICATION_FAILED",
+            resource_type="USER",
+            reason="INVALID_CREDENTIALS",
+        )
+        raise InvalidCredentialsError("Invalid email or password.")
+
+    # Lock the user row before creating a refresh-token session.
+    user = lock_user_by_id(db, user.id)
+
+    if user is None or not user.is_active:
+        _audit_authentication_failure(
+            db,
+            action="AUTHENTICATION_FAILED",
+            resource_type="USER",
+            reason="INVALID_CREDENTIALS",
+        )
         raise InvalidCredentialsError("Invalid email or password.")
 
     settings = get_settings()
@@ -123,13 +176,39 @@ def refresh_user_tokens(
     refresh_token: str,
 ) -> dict[str, str | int]:
     now = datetime.now(UTC)
+    token_hash = hash_refresh_token(refresh_token)
+
+    # Initial non-locking lookup identifies the associated user.
+    initial_session = get_refresh_token_session_by_hash_unlocked(
+        db,
+        token_hash,
+    )
+
+    if initial_session is None:
+        _audit_authentication_failure(
+            db,
+            action="REFRESH_TOKEN_REFRESH_FAILED",
+            resource_type="REFRESH_TOKEN",
+            reason="INVALID_OR_EXPIRED_TOKEN",
+        )
+        raise InvalidRefreshTokenError("Invalid or expired refresh token.")
+
+    # Always acquire locks in this order:
+    # User row -> Refresh-token session row.
+    user = lock_user_by_id(db, initial_session.user_id)
 
     token_session = get_refresh_token_session_by_hash(
         db,
-        hash_refresh_token(refresh_token),
+        token_hash,
     )
 
     if token_session is None:
+        _audit_authentication_failure(
+            db,
+            action="REFRESH_TOKEN_REFRESH_FAILED",
+            resource_type="REFRESH_TOKEN",
+            reason="INVALID_OR_EXPIRED_TOKEN",
+        )
         raise InvalidRefreshTokenError("Invalid or expired refresh token.")
 
     if token_session.revoked_at is not None:
@@ -138,14 +217,26 @@ def refresh_user_tokens(
             token_session.token_family_id,
             now,
         )
+
+        _audit_authentication_failure(
+            db,
+            action="REFRESH_TOKEN_REUSE_DETECTED",
+            resource_type="REFRESH_TOKEN",
+            reason="REVOKED_TOKEN_REUSED",
+        )
+
         raise RefreshTokenReuseError(
             "Refresh-token reuse detected. Session family revoked."
         )
 
     if token_session.expires_at <= now:
+        _audit_authentication_failure(
+            db,
+            action="REFRESH_TOKEN_REFRESH_FAILED",
+            resource_type="REFRESH_TOKEN",
+            reason="INVALID_OR_EXPIRED_TOKEN",
+        )
         raise InvalidRefreshTokenError("Invalid or expired refresh token.")
-
-    user = db.get(User, token_session.user_id)
 
     if user is None or not user.is_active:
         revoke_refresh_token_family(
@@ -153,6 +244,14 @@ def refresh_user_tokens(
             token_session.token_family_id,
             now,
         )
+
+        _audit_authentication_failure(
+            db,
+            action="REFRESH_TOKEN_REFRESH_FAILED",
+            resource_type="REFRESH_TOKEN",
+            reason="INVALID_OR_EXPIRED_TOKEN",
+        )
+
         raise InvalidRefreshTokenError("Invalid or expired refresh token.")
 
     settings = get_settings()
@@ -181,7 +280,6 @@ def refresh_user_tokens(
         "expires_in": settings.access_token_expire_minutes * 60,
     }
 
-
 def logout_user_session(
     db: Session,
     refresh_token: str,
@@ -202,6 +300,15 @@ def logout_user_session(
         now,
     )
 
+    create_audit_log(
+        db=db,
+        actor_id=token_session.user_id,
+        action="USER_LOGGED_OUT",
+        resource_type="USER",
+        resource_id=token_session.user_id,
+        metadata={},
+    )
+
 def update_user_profile(
     db: Session,
     user: User,
@@ -220,8 +327,21 @@ def update_user_profile(
 
         updates["email"] = email
 
-    return update_user_profile_record(
+    updated_user = update_user_profile_record(
         db=db,
         user=user,
         updates=updates,
     )
+
+    create_audit_log(
+        db=db,
+        actor_id=user.id,
+        action="USER_PROFILE_UPDATED",
+        resource_type="USER",
+        resource_id=user.id,
+        metadata={
+            "updated_fields": sorted(updates.keys()),
+        },
+    )
+
+    return updated_user

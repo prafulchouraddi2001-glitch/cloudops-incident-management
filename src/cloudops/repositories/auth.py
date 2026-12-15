@@ -73,6 +73,17 @@ def create_refresh_token_session(
     return session
 
 
+def get_refresh_token_session_by_hash_unlocked(
+    db: Session,
+    token_hash: str,
+) -> RefreshTokenSession | None:
+    statement = select(RefreshTokenSession).where(
+        RefreshTokenSession.token_hash == token_hash
+    )
+
+    return db.scalar(statement)
+
+
 def get_refresh_token_session_by_hash(
     db: Session,
     token_hash: str,
@@ -81,6 +92,7 @@ def get_refresh_token_session_by_hash(
         select(RefreshTokenSession)
         .where(RefreshTokenSession.token_hash == token_hash)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
 
     return db.scalar(statement)

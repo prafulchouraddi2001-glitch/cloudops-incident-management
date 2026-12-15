@@ -56,6 +56,8 @@ Desktop.ini
 .docker/
 
 # Terraform
+*.tfvars
+*.tfvars.json
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -65,7 +67,17 @@ override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
-.terraform.lock.hcl
 
 # Kubernetes local configuration
 kubeconfig
+
+# Generated Kubernetes credentials
+infrastructure/kubernetes/secret.yaml
+
+# Celery Beat runtime state
+/celerybeat-schedule
+/celerybeat-schedule-shm
+/celerybeat-schedule-wal
+
+# Local scratch file
+/v

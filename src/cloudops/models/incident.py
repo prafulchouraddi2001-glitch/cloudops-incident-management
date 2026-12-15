@@ -5,6 +5,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     String,
     Text,
     UniqueConstraint,
@@ -25,6 +26,11 @@ class Incident(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     assigned_to: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    correlation_key: Mapped[str | None] = mapped_column(
+        String(150),
         nullable=True,
     )
 
@@ -86,6 +92,23 @@ class Incident(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "status IN ('OPEN', 'ACKNOWLEDGED', 'INVESTIGATING', 'RESOLVED', 'CLOSED')",
             name="status",
         ),
+        Index(
+            "ix_incidents_opened_at",
+            text("opened_at DESC"),
+            text("id DESC"),
+        ),
+        Index(
+            "ix_incidents_service_opened_at",
+            "service_id",
+            text("opened_at DESC"),
+            text("id DESC"),
+        ),
+        Index(
+            "ix_incidents_service_resolved_at",
+            "service_id",
+            "resolved_at",
+            postgresql_where=text("resolved_at IS NOT NULL"),
+        ),
         CheckConstraint(
             """
             (
@@ -102,13 +125,11 @@ class Incident(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             )
             OR (
                 status = 'RESOLVED'
-                AND acknowledged_at IS NOT NULL
                 AND resolved_at IS NOT NULL
                 AND closed_at IS NULL
             )
             OR (
                 status = 'CLOSED'
-                AND acknowledged_at IS NOT NULL
                 AND resolved_at IS NOT NULL
                 AND closed_at IS NOT NULL
             )
@@ -124,5 +145,17 @@ class Incident(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "resolved_at IS NULL OR closed_at IS NULL "
             "OR closed_at >= resolved_at",
             name="closed_at_order",
+        ),
+        Index(
+            "uq_incidents_active_correlation",
+            "service_id",
+            "correlation_key",
+            unique=True,
+            postgresql_where=text(
+                """
+                correlation_key IS NOT NULL
+                AND status IN ('OPEN', 'ACKNOWLEDGED', 'INVESTIGATING')
+                """
+            ),
         ),
     )

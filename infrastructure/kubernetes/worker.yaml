@@ -1,0 +1,41 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudops-worker
+  namespace: cloudops
+  labels:
+    app.kubernetes.io/name: cloudops-worker
+    app.kubernetes.io/part-of: cloudops-incident-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudops-worker
+  template:
+    metadata:
+      labels:
+        app: cloudops-worker
+    spec:
+      containers:
+        - name: worker
+          image: cloudops-incident-management-worker:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - celery
+            - -A
+            - cloudops.workers.celery_app:celery_app
+            - worker
+            - --loglevel=INFO
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+            - secretRef:
+                name: cloudops-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

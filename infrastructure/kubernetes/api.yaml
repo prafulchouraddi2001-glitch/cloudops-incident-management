@@ -1,0 +1,77 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudops-api
+  namespace: cloudops
+  labels:
+    app.kubernetes.io/name: cloudops-api
+    app.kubernetes.io/part-of: cloudops-incident-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudops-api
+  template:
+    metadata:
+      labels:
+        app: cloudops-api
+    spec:
+      containers:
+        - name: api
+          image: cloudops-incident-management-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+            - secretRef:
+                name: cloudops-secrets
+          startupProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudops-api
+  namespace: cloudops
+  labels:
+    app.kubernetes.io/name: cloudops-api
+    app.kubernetes.io/part-of: cloudops-incident-management
+spec:
+  type: ClusterIP
+  selector:
+    app: cloudops-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP

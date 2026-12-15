@@ -31,3 +31,20 @@ def database_health_check() -> dict[str, str]:
         "status": "healthy",
         "database": "connected",
     }
+
+@router.get("/ready")
+def readiness_check() -> dict[str, str]:
+    try:
+        with get_engine().connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Service not ready",
+        ) from exc
+
+    return {
+        "status": "ready",
+        "application": "CloudOps API",
+        "database": "connected",
+    }

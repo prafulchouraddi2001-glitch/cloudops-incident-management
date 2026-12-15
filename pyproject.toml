@@ -18,16 +18,18 @@ dependencies = [
     "pydantic-settings",
     "redis",
     "celery",
+    "httpx",
+    "packaging>=24",
     "PyJWT>=2.10,<3",
     "pwdlib[argon2]>=0.2,<1",
     "email-validator>=2.2,<3",
+    "prometheus-client>=0.21,<1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
     "pytest-cov",
-    "httpx",
     "ruff",
 ]
 

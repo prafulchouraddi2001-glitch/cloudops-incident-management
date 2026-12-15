@@ -7,9 +7,11 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -63,6 +65,12 @@ class HealthCheckResult(UUIDPrimaryKeyMixin, Base):
             name="fk_health_check_results_config_service",
             ondelete="SET NULL (config_id)",
         ),
+        Index(
+            "ix_health_check_results_service_checked_at",
+            "service_id",
+            text("checked_at DESC"),
+            text("id DESC"),
+        ),
         CheckConstraint(
             "status IN ('SUCCESS', 'FAILURE', 'TIMEOUT')",
             name="status",
@@ -74,5 +82,10 @@ class HealthCheckResult(UUIDPrimaryKeyMixin, Base):
         CheckConstraint(
             "http_status_code IS NULL OR http_status_code BETWEEN 100 AND 599",
             name="http_status_code",
+        ),
+        UniqueConstraint(
+            "id",
+            "service_id",
+            name="uq_health_check_results_id_service_id",
         ),
     )

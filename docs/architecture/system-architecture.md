@@ -128,4 +128,71 @@ Later deployment stages introduce:
 
 ## 8. Design Status
 
-This document describes the planned architecture. Individual components and integrations will be marked implemented only after development and testing.
+This document describes the system architecture, implementation status, and planned deployment evolution. Components are marked implemented only after development and testing.
+## 9. Dhyasora AWS Deployment Architecture
+
+The planned AWS deployment uses a single EC2 instance running the existing
+application stack through Docker Compose.
+
+### 9.1 Deployment Components
+
+| Component | Planned configuration |
+|---|---|
+| Cloud provider | AWS |
+| Region | Asia Pacific (Mumbai), ap-south-1 |
+| Compute | EC2, t3.small |
+| Operating system | Amazon Linux 2023 |
+| Container runtime | Docker |
+| Application orchestration | Docker Compose |
+| Persistent storage | Encrypted 8 GiB gp3 root volume |
+| Infrastructure provisioning | Terraform |
+| Instance administration | AWS Systems Manager (SSM) |
+
+### 9.2 Network and Security
+
+- The EC2 instance is placed in the selected default VPC subnet.
+- The instance receives a public IPv4 address for outbound connectivity.
+- The security group has no inbound rules in the initial private deployment.
+- Outbound connectivity is permitted for required external services.
+- SSH access is not configured; instance administration is intended to use
+  AWS Systems Manager.
+- EC2 metadata access requires IMDSv2.
+
+The public IPv4 address does not mean the application is publicly accessible:
+the security group does not permit inbound application traffic.
+
+### 9.3 Infrastructure Management
+
+Terraform manages the proposed AWS resources:
+
+- EC2 security group.
+- EC2 instance and encrypted root volume.
+- IAM role and instance profile.
+- AWS Systems Manager managed-instance permissions.
+
+Resource names and tags use the Dhyasora project identity and the dev
+environment.
+
+### 9.4 Deployment Boundary
+
+The AWS infrastructure configuration is currently a Terraform plan only.
+No Dhyasora AWS resources have been provisioned.
+
+Application installation, Docker deployment, environment configuration,
+and production traffic routing remain future deployment tasks.
+
+The initial deployment intentionally avoids public application access.
+A domain, TLS configuration, and an approved ingress design are required
+before considering external application access.
+
+## 10. Implementation and Deployment Status
+
+The local Docker Compose and Kubernetes development deployments have been
+implemented and validated.
+
+The AWS infrastructure configuration has been written and validated with
+Terraform. Its current plan proposes five resources for creation, with no
+changes or deletions. This does not mean those resources have been deployed.
+
+The AWS application deployment and external access configuration remain
+pending.

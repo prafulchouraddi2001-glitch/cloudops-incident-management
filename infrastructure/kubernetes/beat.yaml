@@ -1,0 +1,44 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudops-beat
+  namespace: cloudops
+  labels:
+    app.kubernetes.io/name: cloudops-beat
+    app.kubernetes.io/part-of: cloudops-incident-management
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cloudops-beat
+  template:
+    metadata:
+      labels:
+        app: cloudops-beat
+    spec:
+      containers:
+        - name: beat
+          image: cloudops-incident-management-beat:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - celery
+            - -A
+            - cloudops.workers.celery_app:celery_app
+            - beat
+            - --loglevel=INFO
+            - --schedule=/tmp/cloudops-celerybeat-schedule
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+            - secretRef:
+                name: cloudops-secrets
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

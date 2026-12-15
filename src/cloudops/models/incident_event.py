@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     String,
     Text,
     UniqueConstraint,
@@ -71,29 +72,39 @@ class IncidentEvent(UUIDPrimaryKeyMixin, Base):
             "incident_id",
             name="uq_incident_events_id_incident_id",
         ),
+        Index(
+            "ix_incident_events_incident_created",
+            "incident_id",
+            "created_at",
+            "id",
+        ),
         CheckConstraint(
             """
             (
                 previous_status IS NULL
                 AND new_status IS NULL
             )
-            OR
-            (
+            OR (
                 previous_status = 'OPEN'
                 AND new_status = 'ACKNOWLEDGED'
             )
-            OR
-            (
+            OR (
+                previous_status = 'OPEN'
+                AND new_status = 'RESOLVED'
+            )
+            OR (
                 previous_status = 'ACKNOWLEDGED'
                 AND new_status = 'INVESTIGATING'
             )
-            OR
-            (
+            OR (
+                previous_status = 'ACKNOWLEDGED'
+                AND new_status = 'RESOLVED'
+            )
+            OR (
                 previous_status = 'INVESTIGATING'
                 AND new_status = 'RESOLVED'
             )
-            OR
-            (
+            OR (
                 previous_status = 'RESOLVED'
                 AND new_status = 'CLOSED'
             )

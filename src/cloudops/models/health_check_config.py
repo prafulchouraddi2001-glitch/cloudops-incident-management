@@ -1,8 +1,10 @@
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -27,6 +29,11 @@ class HealthCheckConfig(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     name: Mapped[str] = mapped_column(
         String(150),
         nullable=False,
+    )
+
+    correlation_key: Mapped[str | None] = mapped_column(
+        String(150),
+        nullable=True,
     )
 
     endpoint_path: Mapped[str] = mapped_column(
@@ -79,6 +86,21 @@ class HealthCheckConfig(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         server_default=true(),
     )
 
+    next_execution_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+        server_default=text("now()"),
+    )
+
+    execution_lease_token: Mapped[uuid.UUID | None] = mapped_column(
+        nullable=True,
+    )
+
+    execution_lease_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     __table_args__ = (
         UniqueConstraint("id", "service_id"),
         UniqueConstraint("service_id", "name"),
@@ -98,9 +120,17 @@ class HealthCheckConfig(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "timeout_seconds <= interval_seconds",
             name="timeout_not_exceed_interval",
         ),
+        CheckConstraint(
+            """
+            (execution_lease_token IS NULL AND execution_lease_until IS NULL)
+            OR
+            (execution_lease_token IS NOT NULL AND execution_lease_until IS NOT NULL)
+            """,
+            name="execution_lease_pair",
+        ),
         Index(
             "ix_health_check_configs_enabled_next_execution",
             "is_enabled",
-            "service_id",
+            "next_execution_at",
         ),
     )

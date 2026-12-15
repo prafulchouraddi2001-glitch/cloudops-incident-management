@@ -1,0 +1,30 @@
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cloudops-migrate
+  namespace: cloudops
+  labels:
+    app.kubernetes.io/name: cloudops-migrate
+    app.kubernetes.io/part-of: cloudops-incident-management
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: cloudops-migrate
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: cloudops-incident-management-migrate:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - alembic
+            - upgrade
+            - head
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+            - secretRef:
+                name: cloudops-secrets

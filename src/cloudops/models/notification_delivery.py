@@ -59,6 +59,15 @@ class NotificationDelivery(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=True,
     )
 
+    locked_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    lock_token: Mapped[uuid.UUID | None] = mapped_column(
+        nullable=True,
+    )
+
     last_attempt_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
@@ -108,5 +117,12 @@ class NotificationDelivery(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "ix_notification_deliveries_status_next_attempt",
             "delivery_status",
             "next_attempt_at",
+        ),
+        Index(
+            "ix_notification_deliveries_processing_lease",
+            "locked_until",
+            postgresql_where=text(
+                "delivery_status = 'PROCESSING'"
+            ),
         ),
     )

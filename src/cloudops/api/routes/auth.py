@@ -92,7 +92,8 @@ def login(
         return TokenResponse(**tokens)
 
     except InvalidCredentialsError:
-        db.rollback()
+        db.commit()
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",

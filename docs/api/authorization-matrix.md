@@ -20,7 +20,7 @@ Initial roles:
 ### 2.1 ADMIN
 
 - Manage platform users and roles.
-- Register, update, and deactivate services.
+- Register, update, deactivate, and reactivate services.
 - View and manage incidents.
 - View analytics and reports.
 - Access audit logs.
@@ -51,6 +51,7 @@ Initial roles:
 | Manage users | Yes | No | No |
 | Manage roles | Yes | No | No |
 | Register services | Yes | No | No |
+| Reactivate services | Yes | No | No |
 | Update services | Yes | Yes | No |
 | View services | Yes | Yes | Yes |
 | Configure health checks | Yes | Yes | No |

@@ -1,0 +1,78 @@
+name: Dhyasora CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Lint, Test and Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/cloudops_test
+      CLOUDOPS_CONCURRENCY_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:55432/cloudops_concurrency_test
+      JWT_SECRET_KEY: ci-only-test-secret-not-for-production
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cloudops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cloudops_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      postgres-concurrency:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cloudops_concurrency_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cloudops_concurrency_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install project and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run Ruff
+        run: ruff check src tests scripts/seed_roles.py
+
+      - name: Apply migrations to concurrency database
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:55432/cloudops_concurrency_test
+        run: alembic upgrade head
+
+      - name: Run test suite with coverage
+        run: pytest --cov=cloudops --cov-report=term-missing
+
+      - name: Validate Docker image build
+        run: docker build -t dhyasora-ci:test .
