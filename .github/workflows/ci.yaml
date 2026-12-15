@@ -66,6 +66,9 @@ jobs:
       - name: Run Ruff
         run: ruff check src tests scripts/seed_roles.py
 
+      - name: Apply migrations to test database
+        run: alembic upgrade head
+
       - name: Apply migrations to concurrency database
         env:
           DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:55432/cloudops_concurrency_test
