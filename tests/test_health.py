@@ -17,6 +17,7 @@ def test_health_check() -> None:
         "application": "CloudOps API",
     }
 
+
 def test_database_health_check() -> None:
     response = client.get("/api/v1/health/database")
 
@@ -25,6 +26,7 @@ def test_database_health_check() -> None:
         "status": "healthy",
         "database": "connected",
     }
+
 
 def test_readiness_check() -> None:
     response = client.get("/api/v1/ready")
@@ -36,10 +38,9 @@ def test_readiness_check() -> None:
         "database": "connected",
     }
 
+
 def test_readiness_check_returns_503_when_database_is_unavailable() -> None:
-    with patch(
-        "cloudops.api.routes.health.get_engine"
-    ) as mock_get_engine:
+    with patch("cloudops.api.routes.health.get_engine") as mock_get_engine:
         mock_get_engine.return_value.connect.side_effect = OperationalError(
             "Database unavailable",
             {},

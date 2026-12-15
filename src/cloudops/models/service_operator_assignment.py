@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import UTC, datetime
 
@@ -36,6 +35,4 @@ class ServiceOperatorAssignment(Base):
         default=lambda: datetime.now(UTC),
     )
 
-    __table_args__ = (
-        Index("ix_service_operator_assignments_operator_id", "operator_id"),
-    )
+    __table_args__ = (Index("ix_service_operator_assignments_operator_id", "operator_id"),)

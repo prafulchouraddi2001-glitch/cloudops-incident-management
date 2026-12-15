@@ -139,11 +139,7 @@ def get_health_check_results_endpoint(
     end_date: datetime | None = None,
     offset: int = Query(default=0, ge=0),
 ) -> list[HealthCheckResultResponse]:
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="start_date must not be later than end_date.",
@@ -177,11 +173,11 @@ def get_health_check_results_endpoint(
             detail="Health-check configuration not found.",
         ) from None
 
+
 @router.get(
     "/summary",
     response_model=HealthCheckSummaryResponse,
 )
-
 def get_health_check_summary_endpoint(
     service_id: UUID,
     current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
@@ -206,11 +202,11 @@ def get_health_check_summary_endpoint(
             detail="Service not found.",
         ) from None
 
+
 @router.get(
     "/{check_id}",
     response_model=HealthCheckConfigResponse,
 )
-
 def get_health_check_endpoint(
     service_id: UUID,
     check_id: UUID,

@@ -93,6 +93,7 @@ def _ensure_configuration_permission(
     if assignment is None:
         raise HealthCheckPermissionError("The operator is not assigned to this service.")
 
+
 def _ensure_read_permission(
     db: Session,
     service_id: UUID,
@@ -129,6 +130,7 @@ def _ensure_read_permission(
     raise HealthCheckPermissionError(
         "The user does not have permission to read health checks for this service."
     )
+
 
 def _ensure_active_service(service: Service) -> None:
     if not service.is_active:
@@ -355,6 +357,7 @@ def list_health_check_results(
         start_date=start_date,
         end_date=end_date,
     )
+
 
 def get_service_health_summary(
     db: Session,

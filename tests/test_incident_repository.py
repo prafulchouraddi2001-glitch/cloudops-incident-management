@@ -52,6 +52,7 @@ def test_get_incidents_with_filters():
     assert 50 in compiled.params.values()
     assert 10 in compiled.params.values()
 
+
 def test_get_incident_events_with_date_filters_and_pagination():
     db = MagicMock()
     db.scalars.return_value.all.return_value = []

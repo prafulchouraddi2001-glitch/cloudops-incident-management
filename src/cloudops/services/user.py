@@ -33,8 +33,10 @@ from cloudops.schemas.users import (
 class UserNotFoundError(Exception):
     """Raised when the requested user does not exist."""
 
+
 class EmailAlreadyInUseError(Exception):
     """Raised when another account already uses the email address."""
+
 
 class AdminRoleNotConfiguredError(Exception):
     """Raised when the ADMIN role is missing."""
@@ -42,6 +44,7 @@ class AdminRoleNotConfiguredError(Exception):
 
 class LastActiveAdminError(Exception):
     """Raised when an operation would remove the last active administrator."""
+
 
 class InvalidUserRolesError(Exception):
     """Raised when one or more requested roles do not exist."""
@@ -135,6 +138,7 @@ def get_admin_user(
         roles_by_user.get(user.id, []),
     )
 
+
 def update_admin_user(
     db: Session,
     user_id: UUID,
@@ -153,9 +157,7 @@ def update_admin_user(
         existing_user = get_user_by_email(db, email)
 
         if existing_user is not None and existing_user.id != user.id:
-            raise EmailAlreadyInUseError(
-                "An account with this email address already exists."
-            )
+            raise EmailAlreadyInUseError("An account with this email address already exists.")
 
         updates["email"] = email
 
@@ -183,6 +185,7 @@ def update_admin_user(
         roles_by_user.get(updated_user.id, []),
     )
 
+
 def update_admin_user_status(
     db: Session,
     user_id: UUID,
@@ -194,9 +197,7 @@ def update_admin_user_status(
     admin_role = lock_admin_role(db)
 
     if admin_role is None:
-        raise AdminRoleNotConfiguredError(
-            "ADMIN role is not configured."
-        )
+        raise AdminRoleNotConfiguredError("ADMIN role is not configured.")
 
     user = lock_user_by_id(db, user_id)
 
@@ -211,9 +212,7 @@ def update_admin_user_status(
 
     if user.is_active and not new_status and "ADMIN" in current_roles:
         if count_active_admins(db) <= 1:
-            raise LastActiveAdminError(
-                "The last active administrator cannot be deactivated."
-            )
+            raise LastActiveAdminError("The last active administrator cannot be deactivated.")
 
     user.is_active = new_status
 
@@ -229,17 +228,14 @@ def update_admin_user_status(
     create_audit_log(
         db=db,
         actor_id=actor_id,
-        action=(
-            "ADMIN_USER_ACTIVATED"
-            if new_status
-            else "ADMIN_USER_DEACTIVATED"
-        ),
+        action=("ADMIN_USER_ACTIVATED" if new_status else "ADMIN_USER_DEACTIVATED"),
         resource_type="USER",
         resource_id=user.id,
         metadata={"is_active": new_status},
     )
 
     return get_admin_user(db, user_id, actor_id)
+
 
 def update_admin_user_roles(
     db: Session,
@@ -250,9 +246,7 @@ def update_admin_user_roles(
     admin_role = lock_admin_role(db)
 
     if admin_role is None:
-        raise AdminRoleNotConfiguredError(
-            "ADMIN role is not configured."
-        )
+        raise AdminRoleNotConfiguredError("ADMIN role is not configured.")
 
     user = get_user_by_id(db, user_id)
 
@@ -264,13 +258,9 @@ def update_admin_user_roles(
 
     if set(roles_by_name) != set(requested_roles):
         missing_roles = sorted(set(requested_roles) - set(roles_by_name))
-        raise InvalidUserRolesError(
-            f"Unknown roles: {', '.join(missing_roles)}."
-        )
+        raise InvalidUserRolesError(f"Unknown roles: {', '.join(missing_roles)}.")
 
-    current_roles = get_user_roles_by_ids(db, [user.id]).get(
-        user.id, []
-    )
+    current_roles = get_user_roles_by_ids(db, [user.id]).get(user.id, [])
 
     if set(current_roles) == set(requested_roles):
         return get_admin_user(db, user_id, actor_id)
@@ -280,14 +270,9 @@ def update_admin_user_roles(
         and "ADMIN" not in requested_roles
         and count_active_admins(db) <= 1
     ):
-        raise LastActiveAdminError(
-            "The last active administrator cannot lose the ADMIN role."
-        )
+        raise LastActiveAdminError("The last active administrator cannot lose the ADMIN role.")
 
-    role_ids = [
-        roles_by_name[role_name].id
-        for role_name in requested_roles
-    ]
+    role_ids = [roles_by_name[role_name].id for role_name in requested_roles]
 
     replace_user_roles(db, user.id, role_ids)
 

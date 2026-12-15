@@ -1,4 +1,3 @@
-
 import logging
 import smtplib
 from datetime import UTC, datetime
@@ -43,10 +42,8 @@ def _get_notification_context(
         .join(
             IncidentEvent,
             and_(
-                IncidentEvent.id
-                == NotificationDelivery.incident_event_id,
-                IncidentEvent.incident_id
-                == NotificationDelivery.incident_id,
+                IncidentEvent.id == NotificationDelivery.incident_event_id,
+                IncidentEvent.incident_id == NotificationDelivery.incident_id,
             ),
         )
         .join(
@@ -77,10 +74,7 @@ def _build_notification_email(
 ) -> EmailMessage:
     message = EmailMessage()
 
-    message["Subject"] = (
-        f"[CloudOps][{incident.severity}] "
-        f"{incident.title} - {event.event_type}"
-    )
+    message["Subject"] = f"[CloudOps][{incident.severity}] {incident.title} - {event.event_type}"
     message["From"] = sender_email
     message["To"] = delivery.recipient
 
@@ -125,14 +119,10 @@ def _send_notification_email(
     settings = get_settings()
 
     if delivery.channel != "EMAIL":
-        raise PermanentNotificationError(
-            "Unsupported notification channel."
-        )
+        raise PermanentNotificationError("Unsupported notification channel.")
 
     if bool(settings.smtp_username) != bool(settings.smtp_password):
-        raise PermanentNotificationError(
-            "SMTP authentication configuration is incomplete."
-        )
+        raise PermanentNotificationError("SMTP authentication configuration is incomplete.")
 
     message = _build_notification_email(
         delivery=delivery,
@@ -162,9 +152,7 @@ def _send_notification_email(
         refused_recipients = smtp.send_message(message)
 
         if refused_recipients:
-            raise smtplib.SMTPRecipientsRefused(
-                refused_recipients
-            )
+            raise smtplib.SMTPRecipientsRefused(refused_recipients)
 
     return "SMTP_ACCEPTED"
 
@@ -177,8 +165,7 @@ def _get_safe_failure_details(
 
     if isinstance(exc, smtplib.SMTPAuthenticationError):
         return (
-            f"SMTP authentication failed "
-            f"(response code {exc.smtp_code}).",
+            f"SMTP authentication failed (response code {exc.smtp_code}).",
             True,
         )
 
@@ -189,8 +176,7 @@ def _get_safe_failure_details(
         permanent = exc.smtp_code >= 500
 
         return (
-            f"SMTP server rejected the message "
-            f"(response code {exc.smtp_code}).",
+            f"SMTP server rejected the message (response code {exc.smtp_code}).",
             permanent,
         )
 
@@ -201,8 +187,7 @@ def _get_safe_failure_details(
         return "SMTP connection failed or timed out.", False
 
     return (
-        f"Unexpected notification processing error "
-        f"({type(exc).__name__}).",
+        f"Unexpected notification processing error ({type(exc).__name__}).",
         False,
     )
 
@@ -282,9 +267,7 @@ def process_notification_task(
                 lock_token=execution_token,
                 error_message=safe_error,
                 max_attempts=settings.notification_max_attempts,
-                retry_delay_seconds=(
-                    settings.notification_retry_delay_seconds
-                ),
+                retry_delay_seconds=(settings.notification_retry_delay_seconds),
                 permanent=permanent,
             )
 
@@ -301,8 +284,7 @@ def process_notification_task(
 
             execution = (
                 "FAILED"
-                if permanent
-                or attempt_count >= settings.notification_max_attempts
+                if permanent or attempt_count >= settings.notification_max_attempts
                 else "RETRY_SCHEDULED"
             )
 

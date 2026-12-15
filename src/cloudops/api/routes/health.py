@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -31,6 +30,7 @@ def database_health_check() -> dict[str, str]:
         "status": "healthy",
         "database": "connected",
     }
+
 
 @router.get("/ready")
 def readiness_check() -> dict[str, str]:

@@ -40,8 +40,7 @@ def postgres_engine():
 
     if not database_url:
         pytest.skip(
-            "Set CLOUDOPS_CONCURRENCY_TEST_DATABASE_URL "
-            "to run PostgreSQL concurrency tests."
+            "Set CLOUDOPS_CONCURRENCY_TEST_DATABASE_URL to run PostgreSQL concurrency tests."
         )
 
     url = make_url(database_url)
@@ -66,15 +65,9 @@ def postgres_engine():
     )
 
     with engine.connect() as connection:
-        database_name = connection.scalar(
-            text("SELECT current_database()")
-        )
-        version = connection.scalar(
-            text("SHOW server_version_num")
-        )
-        revision = connection.scalar(
-            text("SELECT version_num FROM alembic_version")
-        )
+        database_name = connection.scalar(text("SELECT current_database()"))
+        version = connection.scalar(text("SHOW server_version_num"))
+        revision = connection.scalar(text("SELECT version_num FROM alembic_version"))
 
         assert database_name == TEST_DATABASE_NAME
         assert int(version) // 10000 == 17
@@ -103,12 +96,8 @@ def create_test_accounts(
     suffix = uuid4().hex
 
     with factory() as db:
-        admin_role = db.scalar(
-            select(Role).where(Role.name == "ADMIN")
-        )
-        viewer_role = db.scalar(
-            select(Role).where(Role.name == "VIEWER")
-        )
+        admin_role = db.scalar(select(Role).where(Role.name == "ADMIN"))
+        viewer_role = db.scalar(select(Role).where(Role.name == "VIEWER"))
 
         if admin_role is None:
             admin_role = Role(name="ADMIN")
@@ -135,10 +124,12 @@ def create_test_accounts(
         db.add_all([admin, target])
         db.flush()
 
-        db.add_all([
-            UserRole(user_id=admin.id, role_id=admin_role.id),
-            UserRole(user_id=target.id, role_id=viewer_role.id),
-        ])
+        db.add_all(
+            [
+                UserRole(user_id=admin.id, role_id=admin_role.id),
+                UserRole(user_id=target.id, role_id=viewer_role.id),
+            ]
+        )
 
         raw_refresh_token = f"initial-refresh-{suffix}"
         token_family_id = uuid4()
@@ -175,9 +166,7 @@ def get_user_and_sessions(factory, user_id):
 
         sessions = list(
             db.scalars(
-                select(RefreshTokenSession).where(
-                    RefreshTokenSession.user_id == user_id
-                )
+                select(RefreshTokenSession).where(RefreshTokenSession.user_id == user_id)
             ).all()
         )
 
@@ -251,8 +240,7 @@ def test_concurrent_refresh_only_allows_one_rotation(session_factory):
         sessions = list(
             db.scalars(
                 select(RefreshTokenSession).where(
-                    RefreshTokenSession.token_family_id
-                    == accounts["token_family_id"]
+                    RefreshTokenSession.token_family_id == accounts["token_family_id"]
                 )
             ).all()
         )
@@ -360,6 +348,7 @@ def test_login_racing_deactivation_leaves_no_active_sessions(
     assert len(sessions) == expected_session_count
     assert all(session.revoked_at is not None for session in sessions)
 
+
 def test_concurrent_notification_execution_allows_only_one_claim(
     session_factory,
 ):
@@ -434,22 +423,12 @@ def test_concurrent_notification_execution_allows_only_one_claim(
                 raise
 
     with ThreadPoolExecutor(max_workers=2) as executor:
-        futures = [
-            executor.submit(claim_execution)
-            for _ in range(2)
-        ]
+        futures = [executor.submit(claim_execution) for _ in range(2)]
 
-        results = [
-            future.result(timeout=30)
-            for future in futures
-        ]
+        results = [future.result(timeout=30) for future in futures]
 
-    successful_claims = [
-        token for token in results if token is not None
-    ]
-    rejected_claims = [
-        token for token in results if token is None
-    ]
+    successful_claims = [token for token in results if token is not None]
+    rejected_claims = [token for token in results if token is None]
 
     assert len(successful_claims) == 1
     assert len(rejected_claims) == 1
@@ -460,6 +439,7 @@ def test_concurrent_notification_execution_allows_only_one_claim(
 
         assert persisted.lock_token == successful_claims[0]
         assert persisted.delivery_status == "PROCESSING"
+
 
 def test_concurrent_alerts_create_only_one_active_incident(
     session_factory,
@@ -521,15 +501,9 @@ def test_concurrent_alerts_create_only_one_active_incident(
                 raise
 
     with ThreadPoolExecutor(max_workers=2) as executor:
-        futures = [
-            executor.submit(process_one_alert, alert_id)
-            for alert_id in alert_ids
-        ]
+        futures = [executor.submit(process_one_alert, alert_id) for alert_id in alert_ids]
 
-        incident_ids = [
-            future.result(timeout=30)
-            for future in futures
-        ]
+        incident_ids = [future.result(timeout=30) for future in futures]
 
     assert incident_ids[0] == incident_ids[1]
 
@@ -539,27 +513,15 @@ def test_concurrent_alerts_create_only_one_active_incident(
                 select(Incident).where(
                     Incident.service_id == service_id,
                     Incident.correlation_key == correlation_key,
-                    Incident.status.in_(
-                        ["OPEN", "ACKNOWLEDGED", "INVESTIGATING"]
-                    ),
+                    Incident.status.in_(["OPEN", "ACKNOWLEDGED", "INVESTIGATING"]),
                 )
             ).all()
         )
 
         assert len(active_incidents) == 1
 
-        processed_alerts = list(
-            db.scalars(
-                select(Alert).where(Alert.id.in_(alert_ids))
-            ).all()
-        )
+        processed_alerts = list(db.scalars(select(Alert).where(Alert.id.in_(alert_ids))).all())
 
         assert len(processed_alerts) == 2
-        assert all(
-            alert.processing_status == "PROCESSED"
-            for alert in processed_alerts
-        )
-        assert all(
-            alert.incident_id == active_incidents[0].id
-            for alert in processed_alerts
-        )
+        assert all(alert.processing_status == "PROCESSED" for alert in processed_alerts)
+        assert all(alert.incident_id == active_incidents[0].id for alert in processed_alerts)

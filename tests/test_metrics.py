@@ -1,4 +1,3 @@
-
 from fastapi.testclient import TestClient
 
 from cloudops.core.metrics import (
@@ -110,6 +109,5 @@ def test_unmatched_request_records_duration_and_releases_gauge():
     metrics_response = client.get("/metrics")
 
     assert (
-        'cloudops_http_request_duration_seconds_count'
-        '{endpoint="unmatched",method="GET"}'
+        'cloudops_http_request_duration_seconds_count{endpoint="unmatched",method="GET"}'
     ) in metrics_response.text

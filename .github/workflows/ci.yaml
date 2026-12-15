@@ -66,6 +66,9 @@ jobs:
       - name: Run Ruff
         run: ruff check src tests scripts/seed_roles.py
 
+      - name: Check Python formatting
+        run: ruff format --check src tests scripts
+
       - name: Apply migrations to test database
         run: alembic upgrade head
 

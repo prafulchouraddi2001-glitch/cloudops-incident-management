@@ -24,10 +24,8 @@ def test_create_notification_delivery_uses_unique_constraint():
     statement = db.scalars.call_args.args[0]
     compiled = statement.compile(dialect=postgresql.dialect())
 
-    assert (
-        "ON CONFLICT ON CONSTRAINT "
-        "uq_notification_deliveries_event_channel_recipient"
-        in str(compiled)
+    assert "ON CONFLICT ON CONSTRAINT uq_notification_deliveries_event_channel_recipient" in str(
+        compiled
     )
     assert compiled.params["delivery_status"] == "PENDING"
     assert compiled.params["attempt_count"] == 0
@@ -175,6 +173,7 @@ def test_get_notification_recipients_queries_owner_and_operators():
     assert "users.is_active IS true" in compiled
     assert "ORDER BY" in compiled
 
+
 def test_claim_pending_notification_creates_first_attempt():
     db = MagicMock()
 
@@ -214,6 +213,7 @@ def test_claim_pending_notification_creates_first_attempt():
     assert attempt.status == "PROCESSING"
 
     db.flush.assert_called_once()
+
 
 def test_claim_expired_notification_lease_records_previous_attempt():
     db = MagicMock()
@@ -264,6 +264,7 @@ def test_claim_expired_notification_lease_records_previous_attempt():
 
     db.flush.assert_called_once()
 
+
 def test_claim_does_not_retry_delivery_after_max_attempts():
     db = MagicMock()
 
@@ -299,6 +300,7 @@ def test_claim_does_not_retry_delivery_after_max_attempts():
     db.add.assert_not_called()
     db.flush.assert_called_once()
 
+
 def test_claim_pending_notifications_uses_skip_locked():
     db = MagicMock()
     db.scalars.return_value.all.return_value = []
@@ -321,6 +323,7 @@ def test_claim_pending_notifications_uses_skip_locked():
     assert "ORDER BY" in compiled
     assert "LIMIT" in compiled
 
+
 def test_mark_notification_delivery_delivered():
     db = MagicMock()
 
@@ -330,8 +333,7 @@ def test_mark_notification_delivery_delivered():
         id=uuid4(),
         delivery_status="PROCESSING",
         lock_token=lock_token,
-        locked_until=repository.datetime.now(repository.UTC)
-        + repository.timedelta(seconds=60),
+        locked_until=repository.datetime.now(repository.UTC) + repository.timedelta(seconds=60),
         attempt_count=1,
         delivered_at=None,
         next_attempt_at=None,
@@ -368,6 +370,7 @@ def test_mark_notification_delivery_delivered():
 
     db.flush.assert_called_once()
 
+
 def test_mark_notification_delivery_rejects_stale_worker():
     db = MagicMock()
     db.scalar.return_value = None
@@ -382,6 +385,7 @@ def test_mark_notification_delivery_rejects_stale_worker():
     db.scalar.assert_called_once()
     db.flush.assert_not_called()
 
+
 def test_mark_notification_delivery_failed_schedules_retry():
     db = MagicMock()
     lock_token = uuid4()
@@ -390,8 +394,7 @@ def test_mark_notification_delivery_failed_schedules_retry():
         id=uuid4(),
         delivery_status="PROCESSING",
         lock_token=lock_token,
-        locked_until=repository.datetime.now(repository.UTC)
-        + repository.timedelta(seconds=60),
+        locked_until=repository.datetime.now(repository.UTC) + repository.timedelta(seconds=60),
         attempt_count=1,
         delivered_at=None,
         next_attempt_at=None,
@@ -428,6 +431,7 @@ def test_mark_notification_delivery_failed_schedules_retry():
 
     db.flush.assert_called_once()
 
+
 def test_mark_notification_delivery_failed_permanently():
     db = MagicMock()
     lock_token = uuid4()
@@ -436,8 +440,7 @@ def test_mark_notification_delivery_failed_permanently():
         id=uuid4(),
         delivery_status="PROCESSING",
         lock_token=lock_token,
-        locked_until=repository.datetime.now(repository.UTC)
-        + repository.timedelta(seconds=60),
+        locked_until=repository.datetime.now(repository.UTC) + repository.timedelta(seconds=60),
         attempt_count=1,
         delivered_at=None,
         next_attempt_at=None,
@@ -471,6 +474,7 @@ def test_mark_notification_delivery_failed_permanently():
     assert attempt.error_message == "SMTP authentication failed"
     db.flush.assert_called_once()
 
+
 def test_mark_notification_delivery_failed_when_max_attempts_reached():
     db = MagicMock()
     lock_token = uuid4()
@@ -479,8 +483,7 @@ def test_mark_notification_delivery_failed_when_max_attempts_reached():
         id=uuid4(),
         delivery_status="PROCESSING",
         lock_token=lock_token,
-        locked_until=repository.datetime.now(repository.UTC)
-        + repository.timedelta(seconds=60),
+        locked_until=repository.datetime.now(repository.UTC) + repository.timedelta(seconds=60),
         attempt_count=5,
         delivered_at=None,
         next_attempt_at=None,
@@ -513,6 +516,7 @@ def test_mark_notification_delivery_failed_when_max_attempts_reached():
     assert attempt.error_message == "SMTP connection failed"
     db.flush.assert_called_once()
 
+
 def test_mark_notification_delivery_failed_rejects_stale_worker():
     db = MagicMock()
     delivery_id = uuid4()
@@ -532,6 +536,7 @@ def test_mark_notification_delivery_failed_rejects_stale_worker():
     assert result is False
     db.flush.assert_not_called()
 
+
 def test_mark_notification_delivery_failed_when_attempt_is_missing():
     db = MagicMock()
     lock_token = uuid4()
@@ -540,8 +545,7 @@ def test_mark_notification_delivery_failed_when_attempt_is_missing():
         id=uuid4(),
         delivery_status="PROCESSING",
         lock_token=lock_token,
-        locked_until=repository.datetime.now(repository.UTC)
-        + repository.timedelta(seconds=60),
+        locked_until=repository.datetime.now(repository.UTC) + repository.timedelta(seconds=60),
         attempt_count=1,
         delivered_at=None,
         next_attempt_at=None,
@@ -562,6 +566,7 @@ def test_mark_notification_delivery_failed_when_attempt_is_missing():
     assert delivery.delivery_status == "PROCESSING"
     assert delivery.last_error is None
     db.flush.assert_not_called()
+
 
 def test_claim_notification_execution_rotates_lock_token():
     db = MagicMock()

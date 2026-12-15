@@ -10,6 +10,8 @@ from cloudops.services import alert_integration as integration_module
 @pytest.fixture
 def mock_db() -> MagicMock:
     return MagicMock()
+
+
 def test_authenticate_integration_success(
     mock_db: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -54,6 +56,7 @@ def test_authenticate_integration_success(
     assert integration.last_used_at is not None
     assert captured["used_at"].tzinfo is not None
 
+
 def test_authenticate_integration_rejects_invalid_credential(
     mock_db: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -69,13 +72,12 @@ def test_authenticate_integration_rejects_invalid_credential(
         lambda db, credential_hash: None,
     )
 
-    with pytest.raises(
-        integration_module.InvalidAlertIntegrationCredentialError
-    ):
+    with pytest.raises(integration_module.InvalidAlertIntegrationCredentialError):
         integration_module.authenticate_integration(
             mock_db,
             "invalid-credential",
         )
+
 
 def test_authenticate_integration_rejects_inactive_integration(
     mock_db: MagicMock,
@@ -104,6 +106,7 @@ def test_authenticate_integration_rejects_inactive_integration(
             mock_db,
             "inactive-integration-credential",
         )
+
 
 def test_authenticate_integration_rejects_revoked_integration(
     mock_db: MagicMock,

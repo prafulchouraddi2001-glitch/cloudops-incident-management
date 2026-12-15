@@ -1,4 +1,3 @@
-
 from prometheus_client import (
     CollectorRegistry,
     Counter,

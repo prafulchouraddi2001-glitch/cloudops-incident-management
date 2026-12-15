@@ -1,4 +1,3 @@
-
 from cloudops.models.alert import Alert
 from cloudops.models.alert_integration import AlertIntegration
 from cloudops.models.audit_log import AuditLog

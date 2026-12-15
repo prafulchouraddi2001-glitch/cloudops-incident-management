@@ -33,9 +33,7 @@ def test_list_admin_users_returns_users_with_roles(
     user = create_user()
 
     list_users = MagicMock(return_value=([user], 1))
-    get_roles = MagicMock(
-        return_value={user.id: ["ADMIN", "OPERATOR"]}
-    )
+    get_roles = MagicMock(return_value={user.id: ["ADMIN", "OPERATOR"]})
 
     monkeypatch.setattr(user_service, "list_users", list_users)
     monkeypatch.setattr(
@@ -137,6 +135,7 @@ def test_get_admin_user_raises_when_user_does_not_exist(
 
     with pytest.raises(user_service.UserNotFoundError):
         user_service.get_admin_user(MagicMock(), uuid4(), uuid4())
+
 
 def test_update_admin_user_full_name_success(
     monkeypatch: pytest.MonkeyPatch,
@@ -311,6 +310,7 @@ def test_update_admin_user_rejects_missing_user(
 
     update_record.assert_not_called()
 
+
 def test_update_admin_user_status_activates_user(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -319,9 +319,7 @@ def test_update_admin_user_status_activates_user(
     user = create_user()
     user.is_active = False
 
-    lock_admin = MagicMock(
-        return_value=SimpleNamespace(name="ADMIN")
-    )
+    lock_admin = MagicMock(return_value=SimpleNamespace(name="ADMIN"))
     audit_log = MagicMock()
 
     monkeypatch.setattr(user_service, "lock_admin_role", lock_admin)
@@ -358,6 +356,7 @@ def test_update_admin_user_status_activates_user(
     assert audit_log.call_args_list[1].kwargs["action"] == "ADMIN_USER_VIEWED"
     assert audit_log.call_args_list[1].kwargs["metadata"] == {"found": True}
 
+
 def test_update_admin_user_status_deactivates_user_and_revokes_sessions(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -365,9 +364,7 @@ def test_update_admin_user_status_deactivates_user_and_revokes_sessions(
     actor_id = uuid4()
     user = create_user()
 
-    lock_admin = MagicMock(
-        return_value=SimpleNamespace(name="ADMIN")
-    )
+    lock_admin = MagicMock(return_value=SimpleNamespace(name="ADMIN"))
     revoke_sessions = MagicMock()
     audit_log = MagicMock()
 
@@ -413,6 +410,7 @@ def test_update_admin_user_status_deactivates_user_and_revokes_sessions(
     assert audit_log.call_args_list[0].kwargs["metadata"] == {"is_active": False}
     assert audit_log.call_args_list[1].kwargs["action"] == "ADMIN_USER_VIEWED"
 
+
 def test_update_admin_user_status_prevents_deactivating_last_admin(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -420,9 +418,7 @@ def test_update_admin_user_status_prevents_deactivating_last_admin(
     actor_id = uuid4()
     user = create_user()
 
-    lock_admin = MagicMock(
-        return_value=SimpleNamespace(name="ADMIN")
-    )
+    lock_admin = MagicMock(return_value=SimpleNamespace(name="ADMIN"))
     count_admins = MagicMock(return_value=1)
     revoke_sessions = MagicMock()
     audit_log = MagicMock()
@@ -470,6 +466,7 @@ def test_update_admin_user_status_prevents_deactivating_last_admin(
     audit_log.assert_not_called()
     db.flush.assert_not_called()
 
+
 def test_update_admin_user_status_rejects_missing_admin_role(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -497,6 +494,7 @@ def test_update_admin_user_status_rejects_missing_admin_role(
 
     user_lock.assert_not_called()
     db.flush.assert_not_called()
+
 
 def test_update_admin_user_status_skips_unchanged_status(
     monkeypatch: pytest.MonkeyPatch,
@@ -554,6 +552,7 @@ def test_update_admin_user_status_skips_unchanged_status(
     )
     revoke_sessions.assert_not_called()
     db.flush.assert_not_called()
+
 
 def test_update_admin_user_roles_success(
     monkeypatch: pytest.MonkeyPatch,
@@ -624,6 +623,7 @@ def test_update_admin_user_roles_success(
     assert audit_log.call_args_list[1].kwargs["action"] == "ADMIN_USER_VIEWED"
     db.flush.assert_called_once()
 
+
 def test_update_admin_user_roles_rejects_unknown_roles(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -670,6 +670,7 @@ def test_update_admin_user_roles_rejects_unknown_roles(
     replace_roles.assert_not_called()
     audit_log.assert_not_called()
     db.flush.assert_not_called()
+
 
 def test_update_admin_user_roles_prevents_removing_last_admin(
     monkeypatch: pytest.MonkeyPatch,
@@ -735,6 +736,7 @@ def test_update_admin_user_roles_prevents_removing_last_admin(
     replace_roles.assert_not_called()
     audit_log.assert_not_called()
     db.flush.assert_not_called()
+
 
 def test_update_admin_user_roles_skips_unchanged_roles(
     monkeypatch: pytest.MonkeyPatch,

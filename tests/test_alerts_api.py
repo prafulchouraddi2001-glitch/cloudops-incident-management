@@ -169,6 +169,7 @@ def test_viewer_cannot_create_alert(client_factory):
 
     assert response.status_code == 405
 
+
 def test_list_alerts_rejects_invalid_date_range(client_factory):
     client = client_factory(["ADMIN"])
 
@@ -181,6 +182,4 @@ def test_list_alerts_rejects_invalid_date_range(client_factory):
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "start_date must not be later than end_date."
-    )
+    assert response.json()["detail"] == ("start_date must not be later than end_date.")

@@ -136,6 +136,7 @@ class HealthCheckResultResponse(BaseModel):
     error_message: str | None
     checked_at: datetime
 
+
 class HealthCheckSummaryResponse(BaseModel):
     service_id: UUID
     latest_status: str | None

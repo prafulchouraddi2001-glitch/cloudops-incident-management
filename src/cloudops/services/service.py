@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy import select
@@ -100,9 +99,7 @@ def update_service_configuration(
     service = get_service_by_id(db, service_id)
 
     if service is None:
-        raise ServiceNotFoundError(
-            f"Service '{service_id}' was not found."
-        )
+        raise ServiceNotFoundError(f"Service '{service_id}' was not found.")
 
     role_statement = (
         select(Role.name)
@@ -125,9 +122,7 @@ def update_service_configuration(
         )
 
         if assignment is None:
-            raise ServiceUpdateForbiddenError(
-                "The operator is not assigned to this service."
-            )
+            raise ServiceUpdateForbiddenError("The operator is not assigned to this service.")
 
     update_data = service_data.model_dump(exclude_unset=True)
 
@@ -139,17 +134,10 @@ def update_service_configuration(
                 f"A service with slug '{update_data['slug']}' already exists."
             )
 
-    previous_values = {
-        field: getattr(service, field)
-        for field in update_data
-    }
+    previous_values = {field: getattr(service, field) for field in update_data}
 
     updated_values = {
-        field: (
-            str(value)
-            if field == "base_url" and value is not None
-            else value
-        )
+        field: (str(value) if field == "base_url" and value is not None else value)
         for field, value in update_data.items()
     }
 
@@ -173,6 +161,7 @@ def update_service_configuration(
 
     return updated_service
 
+
 def deactivate_service(
     db: Session,
     service_id: UUID,
@@ -181,9 +170,7 @@ def deactivate_service(
     service = get_service_by_id(db, service_id)
 
     if service is None:
-        raise ServiceNotFoundError(
-            f"Service '{service_id}' was not found."
-        )
+        raise ServiceNotFoundError(f"Service '{service_id}' was not found.")
 
     if not service.is_active:
         return service
@@ -211,6 +198,7 @@ def deactivate_service(
 
     return deactivated_service
 
+
 def reactivate_service(
     db: Session,
     service_id: UUID,
@@ -219,9 +207,7 @@ def reactivate_service(
     service = get_service_by_id(db, service_id)
 
     if service is None:
-        raise ServiceNotFoundError(
-            f"Service '{service_id}' was not found."
-        )
+        raise ServiceNotFoundError(f"Service '{service_id}' was not found.")
 
     if service.is_active:
         return service

@@ -148,9 +148,7 @@ def test_get_health_check_results(mock_db: MagicMock) -> None:
     mock_db.scalars.assert_called_once()
 
     statement = mock_db.scalars.call_args.args[0]
-    compiled_sql = str(
-        statement.compile(dialect=postgresql.dialect())
-    )
+    compiled_sql = str(statement.compile(dialect=postgresql.dialect()))
 
     assert "health_check_results.service_id" in compiled_sql
     assert "health_check_results.config_id" in compiled_sql
@@ -159,6 +157,7 @@ def test_get_health_check_results(mock_db: MagicMock) -> None:
     assert "ORDER BY health_check_results.checked_at DESC" in compiled_sql
     assert "LIMIT" in compiled_sql
     assert "OFFSET" in compiled_sql
+
 
 def test_get_health_check_summary(mock_db: MagicMock) -> None:
     service_id = uuid4()
@@ -200,13 +199,17 @@ def test_get_health_check_summary(mock_db: MagicMock) -> None:
     assert mock_db.execute.call_count == 2
 
     aggregate_sql = str(
-        mock_db.execute.call_args_list[0].args[0].compile(
+        mock_db.execute.call_args_list[0]
+        .args[0]
+        .compile(
             dialect=postgresql.dialect(),
         )
     )
 
     latest_sql = str(
-        mock_db.execute.call_args_list[1].args[0].compile(
+        mock_db.execute.call_args_list[1]
+        .args[0]
+        .compile(
             dialect=postgresql.dialect(),
         )
     )
@@ -217,6 +220,7 @@ def test_get_health_check_summary(mock_db: MagicMock) -> None:
     assert "health_check_results.service_id" in latest_sql
     assert "ORDER BY health_check_results.checked_at DESC" in latest_sql
     assert "health_check_results.id DESC" in latest_sql
+
 
 def test_get_health_check_summary_with_no_results(
     mock_db: MagicMock,
@@ -255,15 +259,18 @@ def test_get_health_check_summary_with_no_results(
 
     assert mock_db.execute.call_count == 2
 
-
     aggregate_sql = str(
-        mock_db.execute.call_args_list[0].args[0].compile(
+        mock_db.execute.call_args_list[0]
+        .args[0]
+        .compile(
             dialect=postgresql.dialect(),
         )
     )
 
     latest_sql = str(
-        mock_db.execute.call_args_list[1].args[0].compile(
+        mock_db.execute.call_args_list[1]
+        .args[0]
+        .compile(
             dialect=postgresql.dialect(),
         )
     )

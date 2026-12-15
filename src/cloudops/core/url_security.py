@@ -34,24 +34,17 @@ def resolve_public_service_url(url: str) -> tuple[str, str]:
                     type=socket.SOCK_STREAM,
                 )
             except (OSError, UnicodeError) as exc:
-                raise UnsafeServiceURL(
-                    "The service hostname could not be resolved."
-                ) from exc
+                raise UnsafeServiceURL("The service hostname could not be resolved.") from exc
 
             addresses = list(
-                dict.fromkeys(
-                    ipaddress.ip_address(result[4][0])
-                    for result in resolved
-                )
+                dict.fromkeys(ipaddress.ip_address(result[4][0]) for result in resolved)
             )
 
         if not addresses:
             raise UnsafeServiceURL("The service hostname has no resolved addresses.")
 
         if any(not address.is_global for address in addresses):
-            raise UnsafeServiceURL(
-                "Service URLs must resolve exclusively to public IP addresses."
-            )
+            raise UnsafeServiceURL("Service URLs must resolve exclusively to public IP addresses.")
 
         return hostname, str(addresses[0])
 

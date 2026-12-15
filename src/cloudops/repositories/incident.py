@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from uuid import UUID
 
@@ -23,7 +22,6 @@ def get_incident_by_id(
         statement = statement.with_for_update()
 
     return db.scalar(statement)
-
 
 
 def get_incidents(
@@ -73,15 +71,9 @@ def get_incidents(
             Incident.opened_at <= end_date,
         )
 
-    statement = (
-        statement
-        .order_by(Incident.opened_at.desc())
-        .limit(limit)
-        .offset(offset)
-    )
+    statement = statement.order_by(Incident.opened_at.desc()).limit(limit).offset(offset)
 
     return list(db.scalars(statement).all())
-
 
 
 def get_incident_events(
@@ -107,8 +99,7 @@ def get_incident_events(
         )
 
     statement = (
-        statement
-        .order_by(
+        statement.order_by(
             IncidentEvent.created_at.asc(),
             IncidentEvent.id.asc(),
         )
@@ -117,6 +108,7 @@ def get_incident_events(
     )
 
     return list(db.scalars(statement).all())
+
 
 def get_incident_summary(
     db: Session,
@@ -127,12 +119,10 @@ def get_incident_summary(
     severity: str | None = None,
     incident_status: str | None = None,
 ) -> dict:
-    statement = (
-        select(
-            Incident.severity,
-            Incident.status,
-            func.count(Incident.id).label("incident_count"),
-        )
+    statement = select(
+        Incident.severity,
+        Incident.status,
+        func.count(Incident.id).label("incident_count"),
     )
 
     if service_id is not None:
@@ -201,6 +191,7 @@ def get_incident_summary(
         "by_severity": by_severity,
         "by_status": by_status,
     }
+
 
 def get_incident_resolution_metrics(
     db: Session,

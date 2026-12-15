@@ -46,8 +46,6 @@ def test_task_failure_handles_missing_exception(caplog) -> None:
     assert record.task_name == "cloudops.alerts.process"
 
 
-
-
 def test_task_failure_log_redacts_sensitive_values() -> None:
     record = logging.LogRecord(
         name="cloudops.workers.observability",

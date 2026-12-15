@@ -1,4 +1,3 @@
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -21,19 +20,12 @@ def main() -> None:
         transaction = db.begin()
 
         try:
-            operator = db.scalar(
-                select(User)
-                .where(User.email == "cloudops-test@example.com")
-            )
+            operator = db.scalar(select(User).where(User.email == "cloudops-test@example.com"))
 
-            operator_role = db.scalar(
-                select(Role).where(Role.name == "OPERATOR")
-            )
+            operator_role = db.scalar(select(Role).where(Role.name == "OPERATOR"))
 
             if operator is None or operator_role is None:
-                raise RuntimeError(
-                    "Test user or OPERATOR role was not found."
-                )
+                raise RuntimeError("Test user or OPERATOR role was not found.")
 
             db.add(
                 UserRole(
@@ -61,8 +53,7 @@ def main() -> None:
 
             print(
                 "Assignment created:",
-                assignment.service_id == service.id
-                and assignment.operator_id == operator.id,
+                assignment.service_id == service.id and assignment.operator_id == operator.id,
             )
 
             assignment_audit = db.scalars(
@@ -104,9 +95,7 @@ def main() -> None:
                 or remaining_assignment is not None
                 or len(removal_audit) != 1
             ):
-                raise AssertionError(
-                    "Database integration verification failed."
-                )
+                raise AssertionError("Database integration verification failed.")
 
             print("Integration verification: PASSED")
 

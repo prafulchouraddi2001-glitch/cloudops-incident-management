@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -99,6 +98,7 @@ def test_dispatch_pending_alerts_rejects_invalid_batch_size():
             enqueue_task=MagicMock(),
             batch_size=0,
         )
+
 
 def test_dispatch_pending_alerts_only_selects_new_or_due_alerts():
     db = MagicMock()

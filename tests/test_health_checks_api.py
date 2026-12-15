@@ -141,7 +141,7 @@ def test_list_health_checks_success(
 
     monkeypatch.setattr(
         "cloudops.api.routes.health_checks.list_health_checks",
-        lambda db, service_id, actor_id: configs
+        lambda db, service_id, actor_id: configs,
     )
 
     client = client_factory(["VIEWER"])
@@ -271,9 +271,7 @@ def test_health_check_summary_route(
 
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/summary"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/summary")
 
     assert response.status_code == 200
     assert response.json()["latest_status"] == "SUCCESS"
@@ -308,15 +306,14 @@ def test_health_check_summary_route_with_no_results(
 
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/summary"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/summary")
 
     assert response.status_code == 200
     assert response.json()["latest_status"] is None
     assert response.json()["total_checks"] == 0
     assert response.json()["success_rate_percent"] == 0.0
     assert response.json()["average_response_time_ms"] is None
+
 
 def test_health_check_summary_service_not_found(
     client_factory,
@@ -338,12 +335,11 @@ def test_health_check_summary_service_not_found(
 
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/summary"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/summary")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Service not found."
+
 
 def test_get_health_check_success(
     client_factory,
@@ -385,9 +381,7 @@ def test_get_health_check_success(
 
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/{check_id}"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/{check_id}")
 
     assert response.status_code == 200
     assert response.json()["id"] == str(check_id)
@@ -421,12 +415,11 @@ def test_get_health_check_not_found(
 
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/{check_id}"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/{check_id}")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Health-check configuration not found."
+
 
 def test_invalid_health_check_configuration(
     client_factory,
@@ -719,6 +712,7 @@ def test_create_health_check_integrity_error_returns_409(
     mock_db.rollback.assert_called_once()
     mock_db.commit.assert_not_called()
 
+
 def test_health_check_results_rejects_invalid_date_range(client_factory):
     client = client_factory(["VIEWER"])
     service_id = uuid4()
@@ -732,9 +726,8 @@ def test_health_check_results_rejects_invalid_date_range(client_factory):
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "start_date must not be later than end_date."
-    )
+    assert response.json()["detail"] == ("start_date must not be later than end_date.")
+
 
 def test_unassigned_operator_cannot_list_health_checks(
     client_factory,
@@ -754,14 +747,13 @@ def test_unassigned_operator_cannot_list_health_checks(
 
     client = client_factory(["OPERATOR"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks")
 
     assert response.status_code == 403
     assert response.json()["detail"] == (
         "You do not have permission to access this service's health checks."
     )
+
 
 def test_unassigned_operator_cannot_list_health_check_results(
     client_factory,
@@ -790,14 +782,13 @@ def test_unassigned_operator_cannot_list_health_check_results(
 
     client = client_factory(["OPERATOR"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/results"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/results")
 
     assert response.status_code == 403
     assert response.json()["detail"] == (
         "You do not have permission to access this service's health checks."
     )
+
 
 def test_unassigned_operator_cannot_view_health_summary(
     client_factory,
@@ -817,14 +808,13 @@ def test_unassigned_operator_cannot_view_health_summary(
 
     client = client_factory(["OPERATOR"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/summary"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/summary")
 
     assert response.status_code == 403
     assert response.json()["detail"] == (
         "You do not have permission to access this service's health checks."
     )
+
 
 def test_unassigned_operator_cannot_retrieve_health_check(
     client_factory,
@@ -850,9 +840,7 @@ def test_unassigned_operator_cannot_retrieve_health_check(
 
     client = client_factory(["OPERATOR"])
 
-    response = client.get(
-        f"/api/v1/services/{service_id}/health-checks/{check_id}"
-    )
+    response = client.get(f"/api/v1/services/{service_id}/health-checks/{check_id}")
 
     assert response.status_code == 403
     assert response.json()["detail"] == (

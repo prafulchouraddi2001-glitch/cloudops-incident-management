@@ -26,6 +26,7 @@ def test_get_user_by_id():
     assert result is expected_user
     db.get.assert_called_once()
 
+
 def test_lock_user_by_id_uses_for_update():
     db = MagicMock()
     user_id = uuid4()
@@ -45,6 +46,7 @@ def test_lock_user_by_id_uses_for_update():
     assert "FOR UPDATE" in sql
     assert user_id in compiled.params.values()
     assert statement.get_execution_options()["populate_existing"] is True
+
 
 def test_list_users_with_active_filter_and_pagination():
     db = MagicMock()
@@ -96,10 +98,7 @@ def test_list_users_with_search_filter():
 
     assert "users.email ILIKE" in sql
     assert "users.full_name ILIKE" in sql
-    assert any(
-        "Praful" in str(value)
-        for value in compiled.params.values()
-    )
+    assert any("Praful" in str(value) for value in compiled.params.values())
 
 
 def test_list_users_ignores_whitespace_only_search():
@@ -136,10 +135,7 @@ def test_list_users_escapes_search_wildcards():
     statement = db.scalars.call_args.args[0]
     compiled = statement.compile(dialect=postgresql.dialect())
 
-    assert any(
-        r"user\_100\%" in str(value)
-        for value in compiled.params.values()
-    )
+    assert any(r"user\_100\%" in str(value) for value in compiled.params.values())
 
 
 def test_get_user_roles_by_ids():
@@ -165,6 +161,7 @@ def test_get_user_roles_by_ids_returns_empty_for_empty_input():
 
     assert result == {}
     db.execute.assert_not_called()
+
 
 def test_lock_admin_role_uses_for_update():
     db = MagicMock()
@@ -205,6 +202,7 @@ def test_count_active_admins_uses_role_and_active_user_filters():
     assert "roles.name =" in sql
     assert "users.is_active IS true" in sql
     assert "ADMIN" in compiled.params.values()
+
 
 def test_get_roles_by_names():
     db = MagicMock()
@@ -260,6 +258,7 @@ def test_replace_user_roles_deletes_existing_assignments():
     assert len(db.add_all.call_args.args[0]) == 2
     db.flush.assert_called_once()
     db.commit.assert_not_called()
+
 
 def test_revoke_user_refresh_sessions_updates_only_active_sessions():
     from datetime import datetime

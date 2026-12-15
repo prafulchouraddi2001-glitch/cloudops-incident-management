@@ -1,4 +1,3 @@
-
 from uuid import uuid4
 
 from cloudops.core.database import get_session_factory

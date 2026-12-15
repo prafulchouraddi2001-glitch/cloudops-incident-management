@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import datetime
 
@@ -12,16 +11,12 @@ from cloudops.models.user_role import UserRole
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
-    statement = select(User).where(
-        func.lower(User.email) == email.lower()
-    )
+    statement = select(User).where(func.lower(User.email) == email.lower())
     return db.scalar(statement)
 
 
 def get_role_by_name(db: Session, role_name: str) -> Role | None:
-    statement = select(Role).where(
-        Role.name == role_name
-    )
+    statement = select(Role).where(Role.name == role_name)
     return db.scalar(statement)
 
 
@@ -77,9 +72,7 @@ def get_refresh_token_session_by_hash_unlocked(
     db: Session,
     token_hash: str,
 ) -> RefreshTokenSession | None:
-    statement = select(RefreshTokenSession).where(
-        RefreshTokenSession.token_hash == token_hash
-    )
+    statement = select(RefreshTokenSession).where(RefreshTokenSession.token_hash == token_hash)
 
     return db.scalar(statement)
 

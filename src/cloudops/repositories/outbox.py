@@ -16,11 +16,7 @@ def create_alert_dispatch_event(
 ) -> OutboxEvent | None:
     event_key = f"alert:{alert_id}:dispatch:{attempt_number}"
 
-    scheduled_at = (
-        available_at
-        if available_at is not None
-        else datetime.now(UTC)
-    )
+    scheduled_at = available_at if available_at is not None else datetime.now(UTC)
 
     statement = (
         insert(OutboxEvent)
@@ -60,14 +56,8 @@ def claim_pending_outbox_events(
         select(OutboxEvent)
         .where(
             or_(
-                (
-                    (OutboxEvent.status == "PENDING")
-                    & (OutboxEvent.available_at <= now)
-                ),
-                (
-                    (OutboxEvent.status == "PROCESSING")
-                    & (OutboxEvent.locked_until <= now)
-                ),
+                ((OutboxEvent.status == "PENDING") & (OutboxEvent.available_at <= now)),
+                ((OutboxEvent.status == "PROCESSING") & (OutboxEvent.locked_until <= now)),
             )
         )
         .order_by(
@@ -88,6 +78,7 @@ def claim_pending_outbox_events(
     db.flush()
 
     return events
+
 
 def mark_outbox_event_published(
     db: Session,
@@ -117,6 +108,7 @@ def mark_outbox_event_published(
     db.flush()
 
     return True
+
 
 def mark_outbox_event_failed(
     db: Session,

@@ -54,27 +54,17 @@ def redact_sensitive_payload(payload: Any) -> Any:
         for key, value in payload.items():
             normalized_key = str(key).casefold().replace("-", "_")
 
-            is_sensitive = (
-                normalized_key in SENSITIVE_PAYLOAD_KEYS
-                or any(
-                    normalized_key.endswith(f"_{sensitive_key}")
-                    for sensitive_key in SENSITIVE_PAYLOAD_KEYS
-                )
+            is_sensitive = normalized_key in SENSITIVE_PAYLOAD_KEYS or any(
+                normalized_key.endswith(f"_{sensitive_key}")
+                for sensitive_key in SENSITIVE_PAYLOAD_KEYS
             )
 
-            redacted[key] = (
-                "[REDACTED]"
-                if is_sensitive
-                else redact_sensitive_payload(value)
-            )
+            redacted[key] = "[REDACTED]" if is_sensitive else redact_sensitive_payload(value)
 
         return redacted
 
     if isinstance(payload, list):
-        return [
-            redact_sensitive_payload(item)
-            for item in payload
-        ]
+        return [redact_sensitive_payload(item) for item in payload]
 
     return payload
 
@@ -91,9 +81,7 @@ def ingest_external_alert(
     )
 
     if integration.source.casefold() != request.source.casefold():
-        raise AlertSourceMismatchError(
-            "Alert source does not match the integration source."
-        )
+        raise AlertSourceMismatchError("Alert source does not match the integration source.")
 
     body_event_id = request.external_event_id
 
@@ -101,25 +89,19 @@ def ingest_external_alert(
         idempotency_key = idempotency_key.strip()
 
         if not idempotency_key or len(idempotency_key) > 255:
-            raise AlertIdempotencyError(
-                "Invalid Idempotency-Key header."
-            )
+            raise AlertIdempotencyError("Invalid Idempotency-Key header.")
 
     if (
         body_event_id is not None
         and idempotency_key is not None
         and body_event_id != idempotency_key
     ):
-        raise AlertIdempotencyError(
-            "Idempotency-Key conflicts with external_event_id."
-        )
+        raise AlertIdempotencyError("Idempotency-Key conflicts with external_event_id.")
 
     external_event_id = body_event_id or idempotency_key
 
     if external_event_id is None:
-        raise AlertIdempotencyError(
-            "An external_event_id or Idempotency-Key is required."
-        )
+        raise AlertIdempotencyError("An external_event_id or Idempotency-Key is required.")
 
     allowed, retry_after = check_rate_limit(integration.id)
 

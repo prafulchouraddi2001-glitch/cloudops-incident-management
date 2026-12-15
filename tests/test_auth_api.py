@@ -62,6 +62,7 @@ def test_registration_response_does_not_expose_password_fields(
     finally:
         app.dependency_overrides.clear()
 
+
 def test_failed_login_creates_audit_log(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -82,7 +83,6 @@ def test_failed_login_creates_audit_log(
         mock_login_user,
     )
 
-
     try:
         with TestClient(app) as client:
             response = client.post(
@@ -101,6 +101,7 @@ def test_failed_login_creates_audit_log(
 
     finally:
         app.dependency_overrides.clear()
+
 
 @pytest.mark.parametrize(
     ("error", "action", "reason"),

@@ -1,4 +1,3 @@
-
 import time
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -129,9 +128,7 @@ def main():
 
             if current_alert.retry_count >= 1:
                 if current_alert.next_retry_at is None:
-                    raise RuntimeError(
-                        "Retry count increased without a retry timestamp."
-                    )
+                    raise RuntimeError("Retry count increased without a retry timestamp.")
 
                 failure_detected = True
 
@@ -143,16 +140,12 @@ def main():
                 break
 
             if current_alert.processing_status == "FAILED":
-                raise RuntimeError(
-                    "Alert unexpectedly entered FAILED status."
-                )
+                raise RuntimeError("Alert unexpectedly entered FAILED status.")
 
             time.sleep(0.5)
 
         if not failure_detected:
-            raise TimeoutError(
-                "Celery did not record the expected transient failure."
-            )
+            raise TimeoutError("Celery did not record the expected transient failure.")
 
     finally:
         if trigger_installed:
@@ -160,18 +153,9 @@ def main():
 
             db.rollback()
 
-            db.execute(
-                text(
-                    f"DROP TRIGGER IF EXISTS {trigger_name} "
-                    "ON incidents"
-                )
-            )
+            db.execute(text(f"DROP TRIGGER IF EXISTS {trigger_name} ON incidents"))
 
-            db.execute(
-                text(
-                    f"DROP FUNCTION IF EXISTS {function_name}()"
-                )
-            )
+            db.execute(text(f"DROP FUNCTION IF EXISTS {function_name}()"))
 
             db.commit()
             trigger_installed = False
@@ -210,15 +194,11 @@ def main():
                 return
 
             if current_alert.processing_status == "FAILED":
-                raise RuntimeError(
-                    f"Alert permanently failed: {current_alert.last_error}"
-                )
+                raise RuntimeError(f"Alert permanently failed: {current_alert.last_error}")
 
             time.sleep(0.5)
 
-        raise TimeoutError(
-            "Alert did not recover within the verification window."
-        )
+        raise TimeoutError("Alert did not recover within the verification window.")
 
     finally:
         db.close()

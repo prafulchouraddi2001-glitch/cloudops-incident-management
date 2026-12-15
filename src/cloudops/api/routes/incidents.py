@@ -44,17 +44,11 @@ def get_incidents_endpoint(
     end_date: datetime | None = None,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> list[IncidentResponse]:
 
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="start_date must not be later than end_date.",
@@ -82,9 +76,7 @@ def get_incidents_endpoint(
 @router.get("/{incident_id}", response_model=IncidentResponse)
 def get_incident_endpoint(
     incident_id: UUID,
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> IncidentResponse:
     try:
@@ -111,17 +103,11 @@ def get_incident_events_endpoint(
     end_date: datetime | None = None,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> list[IncidentEventResponse]:
 
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="start_date must not be later than end_date.",
@@ -254,9 +240,7 @@ def resolve_incident_endpoint(
     db: Session = Depends(get_db),
 ) -> IncidentResponse:
     try:
-        return _perform_incident_action(
-            db, resolve_incident, incident_id, current_user, request
-        )
+        return _perform_incident_action(db, resolve_incident, incident_id, current_user, request)
     except (
         IncidentNotFoundError,
         IncidentPermissionError,
@@ -277,9 +261,7 @@ def close_incident_endpoint(
     db: Session = Depends(get_db),
 ) -> IncidentResponse:
     try:
-        return _perform_incident_action(
-            db, close_incident, incident_id, current_user, request
-        )
+        return _perform_incident_action(db, close_incident, incident_id, current_user, request)
     except (
         IncidentNotFoundError,
         IncidentPermissionError,

@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy import delete
@@ -21,26 +20,16 @@ def main():
 
     try:
         event_result = db.execute(
-            delete(IncidentEvent).where(
-                IncidentEvent.incident_id == INCIDENT_ID
-            )
+            delete(IncidentEvent).where(IncidentEvent.incident_id == INCIDENT_ID)
         )
 
-        alert_result = db.execute(
-            delete(Alert).where(Alert.id == ALERT_ID)
-        )
+        alert_result = db.execute(delete(Alert).where(Alert.id == ALERT_ID))
 
-        incident_result = db.execute(
-            delete(Incident).where(Incident.id == INCIDENT_ID)
-        )
+        incident_result = db.execute(delete(Incident).where(Incident.id == INCIDENT_ID))
 
-        service_result = db.execute(
-            delete(Service).where(Service.id == SERVICE_ID)
-        )
+        service_result = db.execute(delete(Service).where(Service.id == SERVICE_ID))
 
-        user_result = db.execute(
-            delete(User).where(User.id == USER_ID)
-        )
+        user_result = db.execute(delete(User).where(User.id == USER_ID))
 
         counts = {
             "incident_events": event_result.rowcount,

@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -197,9 +196,7 @@ class Alert(UUIDPrimaryKeyMixin, Base):
             "integration_id",
             "external_event_id",
             unique=True,
-            postgresql_where=text(
-                "integration_id IS NOT NULL AND external_event_id IS NOT NULL"
-            ),
+            postgresql_where=text("integration_id IS NOT NULL AND external_event_id IS NOT NULL"),
         ),
         Index(
             "ix_alerts_pending_retry",

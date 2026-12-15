@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -186,9 +185,7 @@ def test_process_alert_reuses_existing_active_incident(
     monkeypatch.setattr(
         alert_module,
         "_create_incident",
-        lambda **kwargs: pytest.fail(
-            "A new incident should not be created"
-        ),
+        lambda **kwargs: pytest.fail("A new incident should not be created"),
     )
 
     def record_correlation(db, alert, incident, incident_created):
@@ -219,9 +216,7 @@ def test_process_alert_skips_alert_that_is_not_pending(
     db, alert, service = alert_setup
 
     def reject_alert(db, alert_id):
-        raise alert_module.AlertProcessingSkippedError(
-            "Alert is not pending"
-        )
+        raise alert_module.AlertProcessingSkippedError("Alert is not pending")
 
     monkeypatch.setattr(
         alert_module,

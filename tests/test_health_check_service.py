@@ -331,6 +331,7 @@ def test_delete_health_check_records_audit_and_deletes_config(
     assert captured["actor_id"] == actor_id
     assert captured["action"] == "HEALTH_CHECK_CONFIG_DELETED"
 
+
 def test_list_health_checks_rejects_unassigned_operator(
     mock_db: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -416,6 +417,7 @@ def test_list_health_checks_allows_viewer(
 
     assert result == configs
 
+
 def test_list_health_check_results_rejects_unassigned_operator(
     mock_db: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -443,6 +445,7 @@ def test_list_health_check_results_rejects_unassigned_operator(
             actor_id=actor_id,
         )
 
+
 def test_get_service_health_summary_rejects_unassigned_operator(
     mock_db: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -469,6 +472,7 @@ def test_get_service_health_summary_rejects_unassigned_operator(
             service_id=service_id,
             actor_id=actor_id,
         )
+
 
 def test_retrieve_health_check_rejects_unassigned_operator(
     mock_db: MagicMock,

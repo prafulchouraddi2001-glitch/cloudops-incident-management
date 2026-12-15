@@ -507,6 +507,7 @@ def test_recovery_resolves_alert_without_linked_incident(
     assert alert.resolved_at is not None
     db.add.assert_not_called()
 
+
 def test_execute_health_check_rejects_unsafe_destination(
     execution_setup,
     monkeypatch,
@@ -516,9 +517,7 @@ def test_execute_health_check_rejects_unsafe_destination(
     db, config, service, lease_token = execution_setup
 
     def reject_destination(url):
-        raise UnsafeServiceURL(
-            "Service URLs must resolve exclusively to public IP addresses."
-        )
+        raise UnsafeServiceURL("Service URLs must resolve exclusively to public IP addresses.")
 
     def unexpected_client(**kwargs):
         pytest.fail("HTTP client must not be created for an unsafe destination.")

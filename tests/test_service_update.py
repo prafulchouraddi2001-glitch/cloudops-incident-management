@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -283,6 +282,7 @@ def test_assignment_does_not_grant_access_without_operator_role(
             service_data=ServiceUpdate(name="Unauthorized Update"),
             actor_id=uuid4(),
         )
+
 
 def test_admin_can_deactivate_service(
     mock_db: MagicMock,

@@ -137,13 +137,11 @@ class Incident(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             name="lifecycle_timestamps",
         ),
         CheckConstraint(
-            "acknowledged_at IS NULL OR resolved_at IS NULL "
-            "OR resolved_at >= acknowledged_at",
+            "acknowledged_at IS NULL OR resolved_at IS NULL OR resolved_at >= acknowledged_at",
             name="resolved_at_order",
         ),
         CheckConstraint(
-            "resolved_at IS NULL OR closed_at IS NULL "
-            "OR closed_at >= resolved_at",
+            "resolved_at IS NULL OR closed_at IS NULL OR closed_at >= resolved_at",
             name="closed_at_order",
         ),
         Index(

@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -33,6 +32,7 @@ from cloudops.schemas.auth import UserProfileUpdate, UserRegister
 class UserAlreadyExistsError(Exception):
     """Raised when an email address is already registered."""
 
+
 class EmailAlreadyInUseError(Exception):
     """Raised when another account already uses the email address."""
 
@@ -57,18 +57,15 @@ def register_user(db: Session, user_data: UserRegister) -> User:
     existing_user = get_user_by_email(db, str(user_data.email))
 
     if existing_user is not None:
-        raise UserAlreadyExistsError(
-            "An account with this email address already exists."
-        )
+        raise UserAlreadyExistsError("An account with this email address already exists.")
+
     class EmailAlreadyInUseError(Exception):
         """Raised when another account already uses the email address."""
 
     viewer_role = get_role_by_name(db, "VIEWER")
 
     if viewer_role is None:
-        raise DefaultRoleNotConfiguredError(
-            "The default VIEWER role has not been configured."
-        )
+        raise DefaultRoleNotConfiguredError("The default VIEWER role has not been configured.")
 
     password_hash = hash_password(user_data.password)
 
@@ -91,6 +88,7 @@ def register_user(db: Session, user_data: UserRegister) -> User:
 
     return user
 
+
 def _audit_authentication_failure(
     db: Session,
     *,
@@ -106,6 +104,7 @@ def _audit_authentication_failure(
         resource_id=None,
         metadata={"reason": reason},
     )
+
 
 def login_user(
     db: Session,
@@ -149,9 +148,7 @@ def login_user(
     refresh_token = create_refresh_token()
     token_family_id = uuid.uuid4()
 
-    expires_at = datetime.now(UTC) + timedelta(
-        days=settings.refresh_token_expire_days
-    )
+    expires_at = datetime.now(UTC) + timedelta(days=settings.refresh_token_expire_days)
 
     create_refresh_token_session(
         db=db,
@@ -225,9 +222,7 @@ def refresh_user_tokens(
             reason="REVOKED_TOKEN_REUSED",
         )
 
-        raise RefreshTokenReuseError(
-            "Refresh-token reuse detected. Session family revoked."
-        )
+        raise RefreshTokenReuseError("Refresh-token reuse detected. Session family revoked.")
 
     if token_session.expires_at <= now:
         _audit_authentication_failure(
@@ -263,9 +258,7 @@ def refresh_user_tokens(
         user_id=user.id,
         token_hash=hash_refresh_token(new_refresh_token),
         token_family_id=token_session.token_family_id,
-        expires_at=now + timedelta(
-            days=settings.refresh_token_expire_days
-        ),
+        expires_at=now + timedelta(days=settings.refresh_token_expire_days),
     )
 
     token_session.revoked_at = now
@@ -279,6 +272,7 @@ def refresh_user_tokens(
         "token_type": "bearer",
         "expires_in": settings.access_token_expire_minutes * 60,
     }
+
 
 def logout_user_session(
     db: Session,
@@ -309,6 +303,7 @@ def logout_user_session(
         metadata={},
     )
 
+
 def update_user_profile(
     db: Session,
     user: User,
@@ -321,9 +316,7 @@ def update_user_profile(
         existing_user = get_user_by_email(db, email)
 
         if existing_user is not None and existing_user.id != user.id:
-            raise EmailAlreadyInUseError(
-                "An account with this email address already exists."
-            )
+            raise EmailAlreadyInUseError("An account with this email address already exists.")
 
         updates["email"] = email
 

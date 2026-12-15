@@ -24,19 +24,12 @@ def log_task_failure(
             "event": "background_task_failed",
             "task_name": task_name,
             "task_id": task_id,
-            "exception_type": (
-                type(exception).__name__
-                if exception is not None
-                else "Unknown"
-            ),
-            "error_message": (
-                str(exception)
-                if exception is not None
-                else "Unknown task failure"
-            ),
+            "exception_type": (type(exception).__name__ if exception is not None else "Unknown"),
+            "error_message": (str(exception) if exception is not None else "Unknown task failure"),
             "timestamp": datetime.now(UTC).isoformat(),
         },
     )
+
 
 def log_task_outcome_failure(
     task_name: str,

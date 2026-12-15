@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy import select
@@ -79,6 +78,7 @@ def update_service(
 
     return service
 
+
 def deactivate_service(
     db: Session,
     service: Service,
@@ -89,6 +89,7 @@ def deactivate_service(
     db.refresh(service)
 
     return service
+
 
 def reactivate_service(
     db: Session,

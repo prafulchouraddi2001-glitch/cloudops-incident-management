@@ -119,6 +119,7 @@ def test_dispatch_records_broker_failure(monkeypatch):
         "failed": 1,
     }
 
+
 def test_dispatch_rejects_delivery_without_lock_token(monkeypatch):
     delivery = SimpleNamespace(
         id=uuid4(),
@@ -152,6 +153,7 @@ def test_dispatch_rejects_delivery_without_lock_token(monkeypatch):
             db=db,
             enqueue_task=enqueue,
         )
+
 
 def test_dispatch_propagates_failure_recording_database_error(
     monkeypatch,
@@ -197,9 +199,7 @@ def test_dispatch_propagates_failure_recording_database_error(
     with pytest.raises(RuntimeError, match="Database unavailable"):
         notification_dispatcher.dispatch_pending_notifications(
             db=db,
-            enqueue_task=lambda *args: (
-                (_ for _ in ()).throw(RuntimeError("Broker unavailable"))
-            ),
+            enqueue_task=lambda *args: (_ for _ in ()).throw(RuntimeError("Broker unavailable")),
         )
 
     assert calls == ["commit", "rollback"]

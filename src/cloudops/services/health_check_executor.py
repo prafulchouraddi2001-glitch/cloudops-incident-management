@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime, timedelta
 from time import perf_counter
 from uuid import UUID, uuid4
@@ -34,7 +33,6 @@ class HealthCheckExecutionSkippedError(Exception):
     pass
 
 
-
 def _resolve_recovered_health_check_alerts(
     db: Session,
     config_id: UUID,
@@ -58,11 +56,7 @@ def _resolve_recovered_health_check_alerts(
         return
 
     incident_ids = sorted(
-        {
-            alert.incident_id
-            for alert in alerts
-            if alert.incident_id is not None
-        },
+        {alert.incident_id for alert in alerts if alert.incident_id is not None},
         key=str,
     )
 
@@ -97,9 +91,7 @@ def _resolve_recovered_health_check_alerts(
                 event_type="ALERT_RECOVERED",
                 previous_status=None,
                 new_status=None,
-                description=(
-                    "Health-check alert automatically recovered."
-                ),
+                description=("Health-check alert automatically recovered."),
                 metadata_={
                     "alert_id": str(alert.id),
                     "health_check_config_id": str(config_id),
@@ -155,10 +147,7 @@ def _resolve_recovered_health_check_alerts(
             event_type="INCIDENT_RESOLVED",
             previous_status=previous_status,
             new_status="RESOLVED",
-            description=(
-                "Incident automatically resolved after all "
-                "linked alerts recovered."
-            ),
+            description=("Incident automatically resolved after all linked alerts recovered."),
             metadata_={
                 "health_check_config_id": str(config_id),
                 "health_check_result_id": str(result.id),
@@ -183,15 +172,11 @@ def execute_health_check(
 
     # Phase 1: Validate and claim the dispatch lease.
     config = db.scalar(
-        select(HealthCheckConfig)
-        .where(HealthCheckConfig.id == config_id)
-        .with_for_update()
+        select(HealthCheckConfig).where(HealthCheckConfig.id == config_id).with_for_update()
     )
 
     if config is None:
-        raise HealthCheckExecutionNotFoundError(
-            "Health-check configuration not found."
-        )
+        raise HealthCheckExecutionNotFoundError("Health-check configuration not found.")
 
     if (
         config.execution_lease_token != lease_token
@@ -206,9 +191,7 @@ def execute_health_check(
         config.execution_lease_token = None
         config.execution_lease_until = None
         db.commit()
-        raise HealthCheckExecutionSkippedError(
-            "Health-check configuration is disabled."
-        )
+        raise HealthCheckExecutionSkippedError("Health-check configuration is disabled.")
 
     service = db.get(Service, config.service_id)
 
@@ -216,16 +199,11 @@ def execute_health_check(
         config.execution_lease_token = None
         config.execution_lease_until = None
         db.commit()
-        raise HealthCheckExecutionSkippedError(
-            "The registered service is inactive or unavailable."
-        )
+        raise HealthCheckExecutionSkippedError("The registered service is inactive or unavailable.")
 
     # Snapshot values before committing and releasing the row lock.
     service_id = config.service_id
-    url = (
-        f"{service.base_url.rstrip('/')}/"
-        f"{config.endpoint_path.lstrip('/')}"
-    )
+    url = f"{service.base_url.rstrip('/')}/{config.endpoint_path.lstrip('/')}"
     http_method = config.http_method
     expected_status_code = config.expected_status_code
     timeout_seconds = config.timeout_seconds
@@ -263,45 +241,32 @@ def execute_health_check(
                 extensions={"sni_hostname": hostname},
             )
 
-        response_time_ms = round(
-            (perf_counter() - started_at) * 1000
-        )
+        response_time_ms = round((perf_counter() - started_at) * 1000)
         http_status_code = response.status_code
 
         if response.status_code == expected_status_code:
             status = "SUCCESS"
         else:
             error_message = (
-                f"Expected HTTP {expected_status_code}, "
-                f"received HTTP {response.status_code}."
+                f"Expected HTTP {expected_status_code}, received HTTP {response.status_code}."
             )
 
     except UnsafeServiceURL as exc:
-        response_time_ms = round(
-            (perf_counter() - started_at) * 1000
-        )
+        response_time_ms = round((perf_counter() - started_at) * 1000)
         error_message = str(exc)
 
     except httpx.TimeoutException:
-        response_time_ms = round(
-            (perf_counter() - started_at) * 1000
-        )
+        response_time_ms = round((perf_counter() - started_at) * 1000)
         status = "TIMEOUT"
-        error_message = (
-            f"Request timed out after {timeout_seconds} seconds."
-        )
+        error_message = f"Request timed out after {timeout_seconds} seconds."
 
     except httpx.RequestError as exc:
-        response_time_ms = round(
-            (perf_counter() - started_at) * 1000
-        )
+        response_time_ms = round((perf_counter() - started_at) * 1000)
         error_message = str(exc)[:2000] or "HTTP request failed."
 
     # Phase 3: Finalize only if this execution still owns the lease.
     config = db.scalar(
-        select(HealthCheckConfig)
-        .where(HealthCheckConfig.id == config_id)
-        .with_for_update()
+        select(HealthCheckConfig).where(HealthCheckConfig.id == config_id).with_for_update()
     )
 
     if config is None:

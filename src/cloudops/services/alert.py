@@ -47,11 +47,7 @@ def list_alerts(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
 ):
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise ValueError("start_date must not be later than end_date.")
 
     roles = _get_user_roles(db, actor_id)
@@ -63,9 +59,7 @@ def list_alerts(
         operator_id = actor_id
 
     else:
-        raise AlertPermissionError(
-            "You do not have permission to access alerts."
-        )
+        raise AlertPermissionError("You do not have permission to access alerts.")
 
     return get_alerts(
         db=db,
@@ -90,9 +84,7 @@ def retrieve_alert(
     alert = get_alert_by_id(db, alert_id)
 
     if alert is None:
-        raise AlertNotFoundError(
-            f"Alert '{alert_id}' was not found."
-        )
+        raise AlertNotFoundError(f"Alert '{alert_id}' was not found.")
 
     roles = _get_user_roles(db, actor_id)
 
@@ -109,6 +101,4 @@ def retrieve_alert(
         if assignment is not None:
             return alert
 
-    raise AlertPermissionError(
-        "You do not have permission to access this alert."
-    )
+    raise AlertPermissionError("You do not have permission to access this alert.")

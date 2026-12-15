@@ -87,11 +87,7 @@ def main() -> None:
             )
 
             if alert is not None:
-                event = db.scalar(
-                    select(OutboxEvent).where(
-                        OutboxEvent.alert_id == alert.id
-                    )
-                )
+                event = db.scalar(select(OutboxEvent).where(OutboxEvent.alert_id == alert.id))
 
                 print(
                     "Alert status:",
@@ -119,9 +115,7 @@ def main() -> None:
                     return
 
                 if alert.processing_status == "FAILED":
-                    raise RuntimeError(
-                        f"Alert processing failed: {alert.last_error}"
-                    )
+                    raise RuntimeError(f"Alert processing failed: {alert.last_error}")
 
             time.sleep(1)
 
@@ -137,50 +131,24 @@ def main() -> None:
             print("\nCleaning up temporary verification records...")
 
             incident_ids = list(
-                db.scalars(
-                    select(Incident.id).where(
-                        Incident.service_id == service_id
-                    )
-                ).all()
+                db.scalars(select(Incident.id).where(Incident.service_id == service_id)).all()
             )
 
             if incident_ids:
-                db.execute(
-                    delete(IncidentEvent).where(
-                        IncidentEvent.incident_id.in_(incident_ids)
-                    )
-                )
+                db.execute(delete(IncidentEvent).where(IncidentEvent.incident_id.in_(incident_ids)))
 
-            db.execute(
-                delete(Alert).where(Alert.service_id == service_id)
-            )
+            db.execute(delete(Alert).where(Alert.service_id == service_id))
 
             if incident_ids:
-                db.execute(
-                    delete(Incident).where(
-                        Incident.id.in_(incident_ids)
-                    )
-                )
+                db.execute(delete(Incident).where(Incident.id.in_(incident_ids)))
 
-            db.execute(
-                delete(HealthCheckResult).where(
-                    HealthCheckResult.service_id == service_id
-                )
-            )
+            db.execute(delete(HealthCheckResult).where(HealthCheckResult.service_id == service_id))
 
-            db.execute(
-                delete(HealthCheckConfig).where(
-                    HealthCheckConfig.service_id == service_id
-                )
-            )
+            db.execute(delete(HealthCheckConfig).where(HealthCheckConfig.service_id == service_id))
 
-            db.execute(
-                delete(Service).where(Service.id == service_id)
-            )
+            db.execute(delete(Service).where(Service.id == service_id))
 
-            db.execute(
-                delete(User).where(User.id == user_id)
-            )
+            db.execute(delete(User).where(User.id == user_id))
 
             db.commit()
 

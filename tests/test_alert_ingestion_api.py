@@ -228,13 +228,9 @@ def test_ingest_external_alert_rejects_inactive_or_revoked_integration(
 @pytest.mark.parametrize(
     "exception",
     [
-        AlertSourceMismatchError(
-            "Alert source does not match the integration source."
-        ),
+        AlertSourceMismatchError("Alert source does not match the integration source."),
         AlertIdempotencyError("Invalid Idempotency-Key header."),
-        AlertIdempotencyError(
-            "Idempotency-Key conflicts with external_event_id."
-        ),
+        AlertIdempotencyError("Idempotency-Key conflicts with external_event_id."),
     ],
 )
 def test_ingest_external_alert_validation_errors(
@@ -270,9 +266,7 @@ def test_ingest_external_alert_requires_event_identifier(
     monkeypatch.setattr(
         "cloudops.api.routes.alerts.ingest_external_alert",
         lambda **kwargs: (_ for _ in ()).throw(
-            AlertIdempotencyError(
-                "An external event identifier or Idempotency-Key is required."
-            )
+            AlertIdempotencyError("An external event identifier or Idempotency-Key is required.")
         ),
     )
 
@@ -295,9 +289,7 @@ def test_ingest_external_alert_rate_limit(
 ):
     monkeypatch.setattr(
         "cloudops.api.routes.alerts.ingest_external_alert",
-        lambda **kwargs: (_ for _ in ()).throw(
-            AlertRateLimitExceededError(17)
-        ),
+        lambda **kwargs: (_ for _ in ()).throw(AlertRateLimitExceededError(17)),
     )
 
     response = client.post(
@@ -319,9 +311,7 @@ def test_ingest_external_alert_redis_unavailable(
 ):
     monkeypatch.setattr(
         "cloudops.api.routes.alerts.ingest_external_alert",
-        lambda **kwargs: (_ for _ in ()).throw(
-            RedisError("Redis unavailable")
-        ),
+        lambda **kwargs: (_ for _ in ()).throw(RedisError("Redis unavailable")),
     )
 
     response = client.post(

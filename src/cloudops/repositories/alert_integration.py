@@ -34,9 +34,7 @@ def get_alert_integration_by_id(
     db: Session,
     integration_id: UUID,
 ) -> AlertIntegration | None:
-    statement = select(AlertIntegration).where(
-        AlertIntegration.id == integration_id
-    )
+    statement = select(AlertIntegration).where(AlertIntegration.id == integration_id)
 
     return db.scalar(statement)
 
@@ -45,9 +43,7 @@ def get_alert_integration_by_credential_hash(
     db: Session,
     credential_hash: str,
 ) -> AlertIntegration | None:
-    statement = select(AlertIntegration).where(
-        AlertIntegration.credential_hash == credential_hash
-    )
+    statement = select(AlertIntegration).where(AlertIntegration.credential_hash == credential_hash)
 
     return db.scalar(statement)
 

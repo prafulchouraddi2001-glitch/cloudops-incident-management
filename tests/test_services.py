@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -154,9 +153,7 @@ def test_duplicate_service_slug_returns_conflict(
         )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == (
-        "A service with this slug already exists."
-    )
+    assert response.json()["detail"] == ("A service with this slug already exists.")
 
     mock_db.rollback.assert_called_once()
     mock_db.commit.assert_not_called()
@@ -209,6 +206,7 @@ def test_authorized_roles_can_list_services(
     assert len(response.json()) == 1
     assert response.json()[0]["slug"] == "payment-api"
 
+
 def test_list_services_uses_default_pagination(
     make_client,
     monkeypatch: pytest.MonkeyPatch,
@@ -251,9 +249,7 @@ def test_list_services_accepts_custom_pagination(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.get(
-            "/api/v1/services?limit=25&offset=50"
-        )
+        response = client.get("/api/v1/services?limit=25&offset=50")
 
     assert response.status_code == 200
     assert captured["limit"] == 25
@@ -276,6 +272,7 @@ def test_list_services_rejects_invalid_pagination(
         response = client.get(f"/api/v1/services{query}")
 
     assert response.status_code == 422
+
 
 def test_service_not_found_returns_404(
     make_client,
@@ -317,6 +314,7 @@ def test_invalid_service_id_returns_422(make_client) -> None:
 
     assert response.status_code == 422
 
+
 def test_admin_can_deactivate_service(
     make_client,
     admin_user: MagicMock,
@@ -340,9 +338,7 @@ def test_admin_can_deactivate_service(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.delete(
-            f"/api/v1/services/{service_id}"
-        )
+        response = client.delete(f"/api/v1/services/{service_id}")
 
     assert response.status_code == 204
     assert response.content == b""
@@ -371,9 +367,7 @@ def test_non_admin_cannot_deactivate_service(
     )
 
     with make_client([role]) as client:
-        response = client.delete(
-            f"/api/v1/services/{uuid4()}"
-        )
+        response = client.delete(f"/api/v1/services/{uuid4()}")
 
     assert response.status_code == 403
     assert deactivate_called is False
@@ -394,15 +388,14 @@ def test_deactivating_nonexistent_service_returns_404(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.delete(
-            f"/api/v1/services/{uuid4()}"
-        )
+        response = client.delete(f"/api/v1/services/{uuid4()}")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Service not found."
 
     mock_db.rollback.assert_called_once()
     mock_db.commit.assert_not_called()
+
 
 def test_admin_can_reactivate_service(
     make_client,
@@ -430,9 +423,7 @@ def test_admin_can_reactivate_service(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{service.id}/reactivate"
-        )
+        response = client.post(f"/api/v1/services/{service.id}/reactivate")
 
     assert response.status_code == 200
     assert response.json()["id"] == str(service.id)
@@ -463,9 +454,7 @@ def test_non_admin_cannot_reactivate_service(
     )
 
     with make_client([role]) as client:
-        response = client.post(
-            f"/api/v1/services/{uuid4()}/reactivate"
-        )
+        response = client.post(f"/api/v1/services/{uuid4()}/reactivate")
 
     assert response.status_code == 403
     assert reactivate_called is False
@@ -486,9 +475,7 @@ def test_reactivating_nonexistent_service_returns_404(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{uuid4()}/reactivate"
-        )
+        response = client.post(f"/api/v1/services/{uuid4()}/reactivate")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Service not found."
@@ -520,9 +507,7 @@ def test_reactivation_returns_active_service(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{service.id}/reactivate"
-        )
+        response = client.post(f"/api/v1/services/{service.id}/reactivate")
 
     assert response.status_code == 200
     assert response.json()["is_active"] is True

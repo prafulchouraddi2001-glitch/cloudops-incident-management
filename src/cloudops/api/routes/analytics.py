@@ -33,9 +33,7 @@ def get_incident_summary_endpoint(
     incident_status: str | None = Query(default=None, alias="status"),
     start_date: datetime | None = None,
     end_date: datetime | None = None,
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> IncidentSummaryResponse:
     if start_date is not None and start_date.tzinfo is None:
@@ -65,6 +63,7 @@ def get_incident_summary_endpoint(
             detail=str(exc),
         ) from None
 
+
 @router.get(
     "/incidents/resolution-metrics",
     response_model=IncidentResolutionMetricsResponse,
@@ -74,9 +73,7 @@ def get_incident_resolution_metrics_endpoint(
     severity: str | None = None,
     start_date: datetime | None = None,
     end_date: datetime | None = None,
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> IncidentResolutionMetricsResponse:
     if start_date is not None and start_date.tzinfo is None:

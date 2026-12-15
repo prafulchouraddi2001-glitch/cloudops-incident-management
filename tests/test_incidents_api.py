@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -295,6 +294,7 @@ def test_incident_lifecycle_action_success(
     mock_db.commit.assert_called_once()
     mock_db.refresh.assert_called_once_with(incident)
 
+
 @pytest.mark.parametrize(
     ("action", "service_function"),
     [
@@ -331,6 +331,7 @@ def test_incident_lifecycle_action_maps_transition_error(
     assert response.status_code == 409
     assert response.json()["detail"] == "Invalid incident transition."
 
+
 def test_assign_incident_success(
     client_factory,
     mock_db,
@@ -365,6 +366,7 @@ def test_assign_incident_success(
     mock_db.commit.assert_called_once()
     mock_db.refresh.assert_called_once_with(incident)
 
+
 def test_assign_incident_rejects_invalid_assignee(
     client_factory,
     monkeypatch,
@@ -389,9 +391,8 @@ def test_assign_incident_rejects_invalid_assignee(
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "Assignee is not an active operator."
-    )
+    assert response.json()["detail"] == ("Assignee is not an active operator.")
+
 
 def test_assign_incident_not_found(
     client_factory,
@@ -417,6 +418,7 @@ def test_assign_incident_not_found(
     assert response.status_code == 404
     assert response.json()["detail"] == "Incident not found."
 
+
 def test_list_incidents_rejects_invalid_date_range(client_factory):
     client = client_factory(["ADMIN"])
 
@@ -429,9 +431,7 @@ def test_list_incidents_rejects_invalid_date_range(client_factory):
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "start_date must not be later than end_date."
-    )
+    assert response.json()["detail"] == ("start_date must not be later than end_date.")
 
 
 def test_incident_events_rejects_invalid_date_range(client_factory):
@@ -447,6 +447,4 @@ def test_incident_events_rejects_invalid_date_range(client_factory):
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "start_date must not be later than end_date."
-    )
+    assert response.json()["detail"] == ("start_date must not be later than end_date.")

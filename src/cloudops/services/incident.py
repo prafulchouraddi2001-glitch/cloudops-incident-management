@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -47,7 +46,6 @@ def _get_user_roles(db: Session, user_id: UUID) -> set[str]:
     return set(db.scalars(statement).all())
 
 
-
 def _ensure_incident_permission(
     db: Session,
     incident: Incident,
@@ -70,17 +68,12 @@ def _ensure_incident_permission(
         if assignment is not None:
             return
 
-        raise IncidentPermissionError(
-            "The operator is not assigned to this incident's service."
-        )
+        raise IncidentPermissionError("The operator is not assigned to this incident's service.")
 
     if not modify and "VIEWER" in roles:
         return
 
-    raise IncidentPermissionError(
-        "You do not have permission to access this incident."
-    )
-
+    raise IncidentPermissionError("You do not have permission to access this incident.")
 
 
 def _get_incident(
@@ -99,7 +92,6 @@ def _get_incident(
     return incident
 
 
-
 def list_incidents(
     db: Session,
     actor_id: UUID,
@@ -111,11 +103,7 @@ def list_incidents(
     limit: int = 100,
     offset: int = 0,
 ) -> list[Incident]:
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise ValueError("start_date must not be later than end_date.")
 
     roles = _get_user_roles(db, actor_id)
@@ -166,11 +154,7 @@ def list_incident_events(
     limit: int = 100,
     offset: int = 0,
 ) -> list[IncidentEvent]:
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise ValueError("start_date must not be later than end_date.")
 
     incident = retrieve_incident(db, incident_id, actor_id)
@@ -214,6 +198,7 @@ def _record_event(
     )
 
     return event
+
 
 def _record_audit(
     db: Session,
@@ -387,9 +372,7 @@ def assign_incident(
 
     assignee_roles = _get_user_roles(db, assignee_id)
     if "OPERATOR" not in assignee_roles:
-        raise IncidentAssigneeError(
-            "The selected assignee must have the OPERATOR role."
-        )
+        raise IncidentAssigneeError("The selected assignee must have the OPERATOR role.")
 
     assignment = get_assignment(
         db=db,
@@ -397,9 +380,7 @@ def assign_incident(
         operator_id=assignee_id,
     )
     if assignment is None:
-        raise IncidentAssigneeError(
-            "The selected operator is not assigned to this service."
-        )
+        raise IncidentAssigneeError("The selected operator is not assigned to this service.")
 
     previous_assignee = incident.assigned_to
     incident.assigned_to = assignee_id
@@ -413,9 +394,7 @@ def assign_incident(
         previous_status=None,
         new_status=None,
         metadata={
-            "previous_assignee": (
-                str(previous_assignee) if previous_assignee else None
-            ),
+            "previous_assignee": (str(previous_assignee) if previous_assignee else None),
             "new_assignee": str(assignee_id),
         },
     )
@@ -426,9 +405,7 @@ def assign_incident(
         actor_id=actor_id,
         action="INCIDENT_ASSIGNED",
         metadata={
-            "previous_assignee": (
-                str(previous_assignee) if previous_assignee else None
-            ),
+            "previous_assignee": (str(previous_assignee) if previous_assignee else None),
             "new_assignee": str(assignee_id),
         },
     )

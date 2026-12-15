@@ -67,6 +67,7 @@ def get_unresolved_health_check_alerts(
 
     return list(db.scalars(statement).all())
 
+
 def get_alerts(
     db: Session,
     service_id: UUID | None = None,
@@ -92,9 +93,7 @@ def get_alerts(
         statement = statement.where(Alert.severity == severity)
 
     if processing_status is not None:
-        statement = statement.where(
-            Alert.processing_status == processing_status
-        )
+        statement = statement.where(Alert.processing_status == processing_status)
 
     if source_type is not None:
         statement = statement.where(Alert.source_type == source_type)
@@ -103,25 +102,16 @@ def get_alerts(
         statement = statement.join(
             ServiceOperatorAssignment,
             ServiceOperatorAssignment.service_id == Alert.service_id,
-        ).where(
-            ServiceOperatorAssignment.operator_id == operator_id
-        )
+        ).where(ServiceOperatorAssignment.operator_id == operator_id)
 
     if start_date is not None:
-        statement = statement.where(
-            Alert.received_at >= start_date
-        )
+        statement = statement.where(Alert.received_at >= start_date)
 
     if end_date is not None:
-        statement = statement.where(
-            Alert.received_at <= end_date
-        )
+        statement = statement.where(Alert.received_at <= end_date)
 
     statement = (
-        statement
-        .order_by(Alert.received_at.desc(), Alert.id.desc())
-        .limit(limit)
-        .offset(offset)
+        statement.order_by(Alert.received_at.desc(), Alert.id.desc()).limit(limit).offset(offset)
     )
 
     return list(db.scalars(statement).all())
@@ -133,6 +123,7 @@ def get_alert_by_id(
 ) -> Alert | None:
     statement = select(Alert).where(Alert.id == alert_id)
     return db.scalar(statement)
+
 
 def create_external_alert(
     db: Session,
@@ -160,10 +151,7 @@ def create_external_alert(
                 Alert.integration_id,
                 Alert.external_event_id,
             ],
-            index_where=(
-                Alert.integration_id.is_not(None)
-                & Alert.external_event_id.is_not(None)
-            ),
+            index_where=(Alert.integration_id.is_not(None) & Alert.external_event_id.is_not(None)),
         )
         .returning(Alert)
     )
@@ -172,9 +160,7 @@ def create_external_alert(
 
     if alert is None:
         if external_event_id is None:
-            raise RuntimeError(
-                "External alert insertion returned no record."
-            )
+            raise RuntimeError("External alert insertion returned no record.")
 
         alert = db.scalar(
             select(Alert).where(
@@ -184,9 +170,7 @@ def create_external_alert(
         )
 
         if alert is None:
-            raise RuntimeError(
-                "Duplicate external alert could not be retrieved."
-            )
+            raise RuntimeError("Duplicate external alert could not be retrieved.")
 
         return alert, False
 

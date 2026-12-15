@@ -228,9 +228,7 @@ def test_update_user_email_conflict(client_factory, mock_db, monkeypatch):
     )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == (
-        "An account with this email address already exists."
-    )
+    assert response.json()["detail"] == ("An account with this email address already exists.")
     mock_db.rollback.assert_called_once()
 
 
@@ -321,9 +319,7 @@ def test_update_user_status_prevents_deactivating_last_admin(
     )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == (
-        "The last active administrator cannot be deactivated."
-    )
+    assert response.json()["detail"] == ("The last active administrator cannot be deactivated.")
     mock_db.rollback.assert_called_once()
 
 

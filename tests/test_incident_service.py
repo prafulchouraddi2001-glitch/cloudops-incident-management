@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -213,9 +212,7 @@ def test_assign_incident_to_valid_operator(
     monkeypatch.setattr(
         incident_module,
         "_get_user_roles",
-        lambda db, user_id: (
-            {"ADMIN"} if user_id == actor_id else {"OPERATOR"}
-        ),
+        lambda db, user_id: {"ADMIN"} if user_id == actor_id else {"OPERATOR"},
     )
 
     monkeypatch.setattr(
@@ -237,6 +234,7 @@ def test_assign_incident_to_valid_operator(
     assert incident.assigned_to == assignee_id
     assert db.add.call_count == 2
 
+
 def test_assign_incident_rejects_operator_not_assigned_to_service(
     incident_setup,
     monkeypatch: pytest.MonkeyPatch,
@@ -248,9 +246,7 @@ def test_assign_incident_rejects_operator_not_assigned_to_service(
     monkeypatch.setattr(
         incident_module,
         "_get_user_roles",
-        lambda db, user_id: (
-            {"ADMIN"} if user_id == actor_id else {"OPERATOR"}
-        ),
+        lambda db, user_id: {"ADMIN"} if user_id == actor_id else {"OPERATOR"},
     )
 
     monkeypatch.setattr(
@@ -271,6 +267,7 @@ def test_assign_incident_rejects_operator_not_assigned_to_service(
             assignee_id=assignee_id,
             actor_id=actor_id,
         )
+
 
 def test_assign_incident_rejects_inactive_operator(
     incident_setup,
@@ -413,6 +410,7 @@ def test_viewer_can_list_incidents(
     )
 
     assert captured["operator_id"] is None
+
 
 def test_list_incident_events_with_filters(
     incident_setup,

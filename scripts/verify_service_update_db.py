@@ -1,4 +1,3 @@
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -25,20 +24,12 @@ def main() -> None:
         transaction = db.begin()
 
         try:
-            operator = db.scalar(
-                select(User).where(
-                    User.email == "cloudops-test@example.com"
-                )
-            )
+            operator = db.scalar(select(User).where(User.email == "cloudops-test@example.com"))
 
-            operator_role = db.scalar(
-                select(Role).where(Role.name == "OPERATOR")
-            )
+            operator_role = db.scalar(select(Role).where(Role.name == "OPERATOR"))
 
             if operator is None or operator_role is None:
-                raise RuntimeError(
-                    "Test user or OPERATOR role was not found."
-                )
+                raise RuntimeError("Test user or OPERATOR role was not found.")
 
             operator_id = operator.id
             operator_role_id = operator_role.id
@@ -55,9 +46,7 @@ def main() -> None:
                 )
 
             existing_service = db.scalar(
-                select(Service).where(
-                    Service.slug == "temporary-service-update-verification"
-                )
+                select(Service).where(Service.slug == "temporary-service-update-verification")
             )
 
             if existing_service is not None:
@@ -128,9 +117,7 @@ def main() -> None:
             print("Service update audit records:", len(update_audits))
 
             if len(update_audits) != 1:
-                raise AssertionError(
-                    "Expected exactly one SERVICE_UPDATED audit record."
-                )
+                raise AssertionError("Expected exactly one SERVICE_UPDATED audit record.")
 
             audit_metadata = update_audits[0].metadata_
 
@@ -144,23 +131,17 @@ def main() -> None:
             )
 
             if (
-                audit_metadata["before"].get("name")
-                != "Temporary Update Verification"
-                or audit_metadata["after"].get("name")
-                != "Updated Verification Service"
+                audit_metadata["before"].get("name") != "Temporary Update Verification"
+                or audit_metadata["after"].get("name") != "Updated Verification Service"
             ):
-                raise AssertionError(
-                    "Audit before-and-after values are incorrect."
-                )
+                raise AssertionError("Audit before-and-after values are incorrect.")
 
             if (
                 updated_service.name != "Updated Verification Service"
                 or updated_service.description != "After update"
                 or updated_service.base_url != "https://after.example.com/"
             ):
-                raise AssertionError(
-                    "Service update verification failed."
-                )
+                raise AssertionError("Service update verification failed.")
 
             print("PostgreSQL integration verification: PASSED")
 
@@ -171,9 +152,7 @@ def main() -> None:
 
     with Session(engine) as verification_db:
         remaining_service = verification_db.scalar(
-            select(Service).where(
-                Service.slug == "temporary-service-update-verification"
-            )
+            select(Service).where(Service.slug == "temporary-service-update-verification")
         )
 
         remaining_audits = []
@@ -207,8 +186,7 @@ def main() -> None:
             or remaining_role_assignment is not None
         ):
             raise AssertionError(
-                "Rollback verification failed. "
-                "Temporary data remains in the database."
+                "Rollback verification failed. Temporary data remains in the database."
             )
 
     print("Rollback verification: PASSED")

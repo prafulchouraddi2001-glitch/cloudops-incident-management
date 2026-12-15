@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -187,9 +186,7 @@ def test_unassigned_operator_receives_403(
         )
 
     assert response.status_code == 403
-    assert response.json()["detail"] == (
-        "You are not authorized to update this service."
-    )
+    assert response.json()["detail"] == ("You are not authorized to update this service.")
 
     mock_db.rollback.assert_called_once()
     mock_db.commit.assert_not_called()
@@ -215,9 +212,7 @@ def test_duplicate_slug_returns_409(
         )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == (
-        "A service with this slug already exists."
-    )
+    assert response.json()["detail"] == ("A service with this slug already exists.")
 
     mock_db.rollback.assert_called_once()
     mock_db.commit.assert_not_called()

@@ -91,6 +91,7 @@ def test_create_alert_integration_success(
     mock_db.commit.assert_called_once()
     mock_db.refresh.assert_called_once_with(integration)
 
+
 def test_list_alert_integrations_success(
     client_factory,
     monkeypatch,
@@ -109,14 +110,13 @@ def test_list_alert_integrations_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations?service_id={integration.service_id}"
-    )
+    response = client.get(f"/api/v1/alert-integrations?service_id={integration.service_id}")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["id"] == str(integration.id)
     assert captured["service_id"] == integration.service_id
+
 
 def test_list_alert_integrations_uses_default_pagination(
     client_factory,
@@ -136,9 +136,7 @@ def test_list_alert_integrations_uses_default_pagination(
 
     client = client_factory(["ADMIN"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations?service_id={integration.service_id}"
-    )
+    response = client.get(f"/api/v1/alert-integrations?service_id={integration.service_id}")
 
     assert response.status_code == 200
     assert captured["limit"] == 100
@@ -164,8 +162,7 @@ def test_list_alert_integrations_accepts_custom_pagination(
     client = client_factory(["ADMIN"])
 
     response = client.get(
-        f"/api/v1/alert-integrations"
-        f"?service_id={integration.service_id}&limit=25&offset=50"
+        f"/api/v1/alert-integrations?service_id={integration.service_id}&limit=25&offset=50"
     )
 
     assert response.status_code == 200
@@ -187,12 +184,10 @@ def test_list_alert_integrations_rejects_invalid_pagination(
 ):
     client = client_factory(["ADMIN"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations"
-        f"?service_id={uuid4()}&{pagination}"
-    )
+    response = client.get(f"/api/v1/alert-integrations?service_id={uuid4()}&{pagination}")
 
     assert response.status_code == 422
+
 
 def test_retrieve_alert_integration_success(
     client_factory,
@@ -207,14 +202,13 @@ def test_retrieve_alert_integration_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations/{integration.id}"
-    )
+    response = client.get(f"/api/v1/alert-integrations/{integration.id}")
 
     assert response.status_code == 200
     assert response.json()["id"] == str(integration.id)
     assert response.json()["service_id"] == str(integration.service_id)
     assert response.json()["name"] == integration.name
+
 
 def test_retrieve_alert_integration_not_found(
     client_factory,
@@ -237,6 +231,7 @@ def test_retrieve_alert_integration_not_found(
     response = client.get(f"/api/v1/alert-integrations/{uuid4()}")
 
     assert response.status_code == 404
+
 
 def test_create_alert_integration_service_not_found(
     client_factory,
@@ -265,6 +260,7 @@ def test_create_alert_integration_service_not_found(
 
     assert response.status_code == 404
 
+
 def test_create_alert_integration_inactive_service(
     client_factory,
     monkeypatch,
@@ -292,6 +288,7 @@ def test_create_alert_integration_inactive_service(
 
     assert response.status_code == 409
 
+
 def test_list_alert_integrations_service_not_found(
     client_factory,
     monkeypatch,
@@ -313,11 +310,10 @@ def test_list_alert_integrations_service_not_found(
 
     client = client_factory(["ADMIN"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations?service_id={uuid4()}"
-    )
+    response = client.get(f"/api/v1/alert-integrations?service_id={uuid4()}")
 
     assert response.status_code == 404
+
 
 def test_rotate_alert_integration_credential_success(
     client_factory,
@@ -333,13 +329,12 @@ def test_rotate_alert_integration_credential_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{integration.id}/rotate-credential"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{integration.id}/rotate-credential")
 
     assert response.status_code == 200
     assert response.json()["integration"]["id"] == str(integration.id)
     assert response.json()["credential"] == credential
+
 
 def test_rotate_alert_integration_credential_revoked(
     client_factory,
@@ -359,11 +354,10 @@ def test_rotate_alert_integration_credential_revoked(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/rotate-credential"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/rotate-credential")
 
     assert response.status_code == 409
+
 
 def test_deactivate_alert_integration_success(
     client_factory,
@@ -378,12 +372,11 @@ def test_deactivate_alert_integration_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{integration.id}/deactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{integration.id}/deactivate")
 
     assert response.status_code == 200
     assert response.json()["id"] == str(integration.id)
+
 
 def test_deactivate_alert_integration_revoked(
     client_factory,
@@ -403,11 +396,10 @@ def test_deactivate_alert_integration_revoked(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/deactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/deactivate")
 
     assert response.status_code == 409
+
 
 def test_reactivate_alert_integration_success(
     client_factory,
@@ -423,13 +415,12 @@ def test_reactivate_alert_integration_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{integration.id}/reactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{integration.id}/reactivate")
 
     assert response.status_code == 200
     assert response.json()["id"] == str(integration.id)
     assert response.json()["is_active"] is True
+
 
 def test_reactivate_alert_integration_revoked(
     client_factory,
@@ -449,11 +440,10 @@ def test_reactivate_alert_integration_revoked(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/reactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/reactivate")
 
     assert response.status_code == 409
+
 
 def test_revoke_alert_integration_success(
     client_factory,
@@ -470,14 +460,13 @@ def test_revoke_alert_integration_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{integration.id}/revoke"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{integration.id}/revoke")
 
     assert response.status_code == 200
     assert response.json()["id"] == str(integration.id)
     assert response.json()["is_active"] is False
     assert response.json()["revoked_at"] is not None
+
 
 def test_revoke_alert_integration_already_revoked(
     client_factory,
@@ -494,13 +483,12 @@ def test_revoke_alert_integration_already_revoked(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{integration.id}/revoke"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{integration.id}/revoke")
 
     assert response.status_code == 200
     assert response.json()["is_active"] is False
     assert response.json()["revoked_at"] is not None
+
 
 def test_viewer_cannot_create_alert_integration(client_factory):
     client = client_factory(["VIEWER"])
@@ -516,61 +504,56 @@ def test_viewer_cannot_create_alert_integration(client_factory):
 
     assert response.status_code == 403
 
+
 def test_viewer_cannot_list_alert_integrations(client_factory):
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations?service_id={uuid4()}"
-    )
+    response = client.get(f"/api/v1/alert-integrations?service_id={uuid4()}")
 
     assert response.status_code == 403
+
 
 def test_viewer_cannot_retrieve_alert_integration(client_factory):
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        f"/api/v1/alert-integrations/{uuid4()}"
-    )
+    response = client.get(f"/api/v1/alert-integrations/{uuid4()}")
 
     assert response.status_code == 403
+
 
 def test_viewer_cannot_rotate_alert_integration_credential(
     client_factory,
 ):
     client = client_factory(["VIEWER"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/rotate-credential"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/rotate-credential")
 
     assert response.status_code == 403
+
 
 def test_viewer_cannot_deactivate_alert_integration(client_factory):
     client = client_factory(["VIEWER"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/deactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/deactivate")
 
     assert response.status_code == 403
+
 
 def test_viewer_cannot_reactivate_alert_integration(client_factory):
     client = client_factory(["VIEWER"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/reactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/reactivate")
 
     assert response.status_code == 403
+
 
 def test_viewer_cannot_revoke_alert_integration(client_factory):
     client = client_factory(["VIEWER"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/revoke"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/revoke")
 
     assert response.status_code == 403
+
 
 def test_rotate_alert_integration_credential_not_found(
     client_factory,
@@ -590,11 +573,10 @@ def test_rotate_alert_integration_credential_not_found(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/rotate-credential"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/rotate-credential")
 
     assert response.status_code == 404
+
 
 def test_deactivate_alert_integration_not_found(
     client_factory,
@@ -614,11 +596,10 @@ def test_deactivate_alert_integration_not_found(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/deactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/deactivate")
 
     assert response.status_code == 404
+
 
 def test_reactivate_alert_integration_not_found(
     client_factory,
@@ -638,11 +619,10 @@ def test_reactivate_alert_integration_not_found(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/reactivate"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/reactivate")
 
     assert response.status_code == 404
+
 
 def test_revoke_alert_integration_not_found(
     client_factory,
@@ -662,8 +642,6 @@ def test_revoke_alert_integration_not_found(
 
     client = client_factory(["ADMIN"])
 
-    response = client.post(
-        f"/api/v1/alert-integrations/{uuid4()}/revoke"
-    )
+    response = client.post(f"/api/v1/alert-integrations/{uuid4()}/revoke")
 
     assert response.status_code == 404

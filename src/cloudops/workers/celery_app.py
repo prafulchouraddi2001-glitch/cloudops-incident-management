@@ -1,4 +1,3 @@
-
 from celery import Celery
 
 import cloudops.workers.observability  # noqa: F401
@@ -29,13 +28,11 @@ celery_app.conf.update(
     enable_utc=True,
     task_track_started=True,
     worker_hijack_root_logger=False,
-
     # Reliability and worker recovery
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     task_acks_on_failure_or_timeout=True,
     worker_prefetch_multiplier=1,
-
     beat_schedule={
         "dispatch-due-health-checks": {
             "task": "cloudops.health_checks.dispatch_due",

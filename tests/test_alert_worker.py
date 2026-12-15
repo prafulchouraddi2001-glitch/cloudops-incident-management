@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -143,12 +142,8 @@ def test_worker_schedules_retry_for_unexpected_error(
     assert result["retry_count"] == 1
     assert result["processing_status"] == "PENDING"
     assert result["next_retry_at"] is not None
-    assert result["reason"] == (
-        "Unexpected alert processing error (RuntimeError)."
-    )
-    assert mock_alert.last_error == (
-        "Unexpected alert processing error (RuntimeError)."
-    )
+    assert result["reason"] == ("Unexpected alert processing error (RuntimeError).")
+    assert mock_alert.last_error == ("Unexpected alert processing error (RuntimeError).")
     assert "supersecret123" not in result["reason"]
     assert "supersecret123" not in mock_alert.last_error
 
@@ -221,6 +216,7 @@ def test_worker_marks_alert_failed_after_maximum_attempts(
         }
     ]
 
+
 def test_worker_marks_permanent_error_failed_immediately(
     mock_session,
     monkeypatch,
@@ -242,9 +238,7 @@ def test_worker_marks_permanent_error_failed_immediately(
     )
 
     def raise_permanent_error(*, db, alert_id):
-        raise AlertPermanentProcessingError(
-            "Invalid alert configuration"
-        )
+        raise AlertPermanentProcessingError("Invalid alert configuration")
 
     monkeypatch.setattr(
         "cloudops.workers.alerts.process_alert",
@@ -294,9 +288,7 @@ def test_worker_marks_non_object_payload_as_permanent_failure(
     )
 
     def raise_permanent_error(*, db, alert_id):
-        raise AlertPermanentProcessingError(
-            "Alert payload must be a JSON object."
-        )
+        raise AlertPermanentProcessingError("Alert payload must be a JSON object.")
 
     monkeypatch.setattr(
         "cloudops.workers.alerts.process_alert",

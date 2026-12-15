@@ -31,6 +31,7 @@ def test_create_alert_dispatch_event_uses_unique_event_key():
     assert "ON CONFLICT ON CONSTRAINT uq_outbox_events_event_key" in sql
     assert f"alert:{alert_id}:dispatch:1" in compiled.params.values()
 
+
 def test_create_alert_dispatch_event_defaults_available_at_to_current_time():
     db = MagicMock()
     alert_id = uuid4()
@@ -70,6 +71,7 @@ def test_create_alert_dispatch_event_preserves_explicit_available_at():
     compiled = statement.compile(dialect=postgresql.dialect())
 
     assert compiled.params["available_at"] == scheduled_at
+
 
 def test_claim_pending_outbox_events_rejects_invalid_batch_size():
     with pytest.raises(ValueError, match="batch_size must be greater than zero"):

@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -37,11 +36,7 @@ def _get_alert_for_processing(
     db: Session,
     alert_id: UUID,
 ) -> Alert:
-    statement = (
-        select(Alert)
-        .where(Alert.id == alert_id)
-        .with_for_update()
-    )
+    statement = select(Alert).where(Alert.id == alert_id).with_for_update()
 
     alert = db.scalar(statement)
 
@@ -49,22 +44,13 @@ def _get_alert_for_processing(
         raise AlertNotFoundError(f"Alert '{alert_id}' was not found.")
 
     if alert.resolved_at is not None:
-        raise AlertProcessingSkippedError(
-            f"Alert '{alert_id}' has already recovered."
-        )
+        raise AlertProcessingSkippedError(f"Alert '{alert_id}' has already recovered.")
 
     if alert.processing_status != "PENDING":
-        raise AlertProcessingSkippedError(
-            f"Alert '{alert_id}' is not pending processing."
-        )
+        raise AlertProcessingSkippedError(f"Alert '{alert_id}' is not pending processing.")
 
-    if (
-        alert.next_retry_at is not None
-        and alert.next_retry_at > datetime.now(UTC)
-    ):
-        raise AlertProcessingSkippedError(
-            f"Alert '{alert_id}' is not due for retry yet."
-        )
+    if alert.next_retry_at is not None and alert.next_retry_at > datetime.now(UTC):
+        raise AlertProcessingSkippedError(f"Alert '{alert_id}' is not due for retry yet.")
 
     return alert
 
@@ -74,9 +60,7 @@ def _get_correlation_key(
     alert: Alert,
 ) -> str | None:
     if not isinstance(alert.payload, dict):
-        raise AlertPermanentProcessingError(
-            "Alert payload must be a JSON object."
-        )
+        raise AlertPermanentProcessingError("Alert payload must be a JSON object.")
 
     if alert.health_check_config_id is not None:
         config = db.get(
@@ -85,9 +69,7 @@ def _get_correlation_key(
         )
 
         if config is None:
-            raise AlertPermanentProcessingError(
-                "The health-check configuration no longer exists."
-            )
+            raise AlertPermanentProcessingError("The health-check configuration no longer exists.")
 
         return config.correlation_key
 
@@ -97,14 +79,10 @@ def _get_correlation_key(
         return None
 
     if not isinstance(correlation_key, str) or not correlation_key.strip():
-        raise AlertPermanentProcessingError(
-            "Alert correlation_key must be a non-empty string."
-        )
+        raise AlertPermanentProcessingError("Alert correlation_key must be a non-empty string.")
 
     if len(correlation_key) > 150:
-        raise AlertPermanentProcessingError(
-            "Alert correlation_key cannot exceed 150 characters."
-        )
+        raise AlertPermanentProcessingError("Alert correlation_key cannot exceed 150 characters.")
 
     return correlation_key
 
@@ -113,18 +91,12 @@ def _lock_alert_service(
     db: Session,
     service_id: UUID,
 ) -> Service:
-    statement = (
-        select(Service)
-        .where(Service.id == service_id)
-        .with_for_update()
-    )
+    statement = select(Service).where(Service.id == service_id).with_for_update()
 
     service = db.scalar(statement)
 
     if service is None:
-        raise AlertServiceNotFoundError(
-            f"Service '{service_id}' was not found."
-        )
+        raise AlertServiceNotFoundError(f"Service '{service_id}' was not found.")
 
     return service
 
@@ -139,9 +111,7 @@ def _find_active_incident(
         .where(
             Incident.service_id == service_id,
             Incident.correlation_key == correlation_key,
-            Incident.status.in_(
-                ["OPEN", "ACKNOWLEDGED", "INVESTIGATING"]
-            ),
+            Incident.status.in_(["OPEN", "ACKNOWLEDGED", "INVESTIGATING"]),
         )
         .with_for_update()
     )
@@ -263,9 +233,7 @@ def process_alert(
         )
 
         if integration is None or not integration.is_active:
-            raise AlertPermanentProcessingError(
-                "The alert integration is inactive or unavailable."
-            )
+            raise AlertPermanentProcessingError("The alert integration is inactive or unavailable.")
 
     incident = None
 

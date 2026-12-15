@@ -97,8 +97,7 @@ class NotificationDelivery(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             name="uq_notification_deliveries_event_channel_recipient",
         ),
         CheckConstraint(
-            "delivery_status IN "
-            "('PENDING', 'PROCESSING', 'DELIVERED', 'FAILED', 'CANCELLED')",
+            "delivery_status IN ('PENDING', 'PROCESSING', 'DELIVERED', 'FAILED', 'CANCELLED')",
             name="delivery_status",
         ),
         CheckConstraint(
@@ -121,8 +120,6 @@ class NotificationDelivery(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         Index(
             "ix_notification_deliveries_processing_lease",
             "locked_until",
-            postgresql_where=text(
-                "delivery_status = 'PROCESSING'"
-            ),
+            postgresql_where=text("delivery_status = 'PROCESSING'"),
         ),
     )

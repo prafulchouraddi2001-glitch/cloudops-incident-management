@@ -28,9 +28,7 @@ def get_incident_summary_report(
     elif "VIEWER" in roles:
         operator_id = None
     else:
-        raise IncidentPermissionError(
-            "You cannot view incident analytics."
-        )
+        raise IncidentPermissionError("You cannot view incident analytics.")
 
     if start_date is not None and end_date is not None:
         if start_date > end_date:
@@ -47,6 +45,7 @@ def get_incident_summary_report(
     )
 
     return summary
+
 
 def get_incident_resolution_metrics_report(
     db: Session,
@@ -65,18 +64,10 @@ def get_incident_resolution_metrics_report(
     elif "VIEWER" in roles:
         operator_id = None
     else:
-        raise IncidentPermissionError(
-            "You cannot view incident analytics."
-        )
+        raise IncidentPermissionError("You cannot view incident analytics.")
 
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
-        raise ValueError(
-            "start_date cannot be later than end_date."
-        )
+    if start_date is not None and end_date is not None and start_date > end_date:
+        raise ValueError("start_date cannot be later than end_date.")
 
     return get_incident_resolution_metrics(
         db=db,

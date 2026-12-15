@@ -42,9 +42,7 @@ def get_notification_delivery(
     db: Session,
     notification_id: UUID,
 ) -> NotificationDelivery | None:
-    statement = select(NotificationDelivery).where(
-        NotificationDelivery.id == notification_id
-    )
+    statement = select(NotificationDelivery).where(NotificationDelivery.id == notification_id)
 
     return db.scalar(statement)
 
@@ -59,18 +57,13 @@ def get_notification_deliveries(
     statement = select(NotificationDelivery)
 
     if incident_id is not None:
-        statement = statement.where(
-            NotificationDelivery.incident_id == incident_id
-        )
+        statement = statement.where(NotificationDelivery.incident_id == incident_id)
 
     if recipient is not None:
-        statement = statement.where(
-            NotificationDelivery.recipient == recipient
-        )
+        statement = statement.where(NotificationDelivery.recipient == recipient)
 
     statement = (
-        statement
-        .order_by(
+        statement.order_by(
             NotificationDelivery.created_at.desc(),
             NotificationDelivery.id.desc(),
         )
@@ -87,9 +80,7 @@ def get_notification_attempts(
 ) -> list[NotificationAttempt]:
     statement = (
         select(NotificationAttempt)
-        .where(
-            NotificationAttempt.notification_delivery_id == notification_id
-        )
+        .where(NotificationAttempt.notification_delivery_id == notification_id)
         .order_by(
             NotificationAttempt.attempt_number.asc(),
             NotificationAttempt.id.asc(),
@@ -97,6 +88,7 @@ def get_notification_attempts(
     )
 
     return list(db.scalars(statement).all())
+
 
 def claim_notification_execution(
     db: Session,
@@ -118,6 +110,7 @@ def claim_notification_execution(
     )
 
     return db.execute(statement).scalar_one_or_none()
+
 
 def get_notification_recipients(
     db: Session,
@@ -144,13 +137,10 @@ def get_notification_recipients(
         )
     )
 
-    statement = (
-        owner_recipients
-        .union(operator_recipients)
-        .order_by("recipient")
-    )
+    statement = owner_recipients.union(operator_recipients).order_by("recipient")
 
     return list(db.scalars(statement).all())
+
 
 def claim_pending_notification_deliveries(
     db: Session,
@@ -206,8 +196,7 @@ def claim_pending_notification_deliveries(
             previous_attempt_statement = (
                 select(NotificationAttempt)
                 .where(
-                    NotificationAttempt.notification_delivery_id
-                    == delivery.id,
+                    NotificationAttempt.notification_delivery_id == delivery.id,
                     NotificationAttempt.status == "PROCESSING",
                 )
                 .order_by(NotificationAttempt.attempt_number.desc())
@@ -229,9 +218,7 @@ def claim_pending_notification_deliveries(
             delivery.locked_until = None
             delivery.lock_token = None
             delivery.next_attempt_at = None
-            delivery.last_error = (
-                "Maximum notification delivery attempts exhausted."
-            )
+            delivery.last_error = "Maximum notification delivery attempts exhausted."
             continue
 
         lock_token = uuid4()
@@ -259,6 +246,7 @@ def claim_pending_notification_deliveries(
     db.flush()
 
     return claimed_deliveries
+
 
 def mark_notification_delivery_delivered(
     db: Session,
@@ -314,6 +302,7 @@ def mark_notification_delivery_delivered(
 
     return True
 
+
 def mark_notification_delivery_failed(
     db: Session,
     notification_id: UUID,
@@ -364,9 +353,7 @@ def mark_notification_delivery_failed(
     safe_error = error_message[:5000]
 
     attempt.status = "FAILED"
-    attempt.response_code = (
-        "PERMANENT_FAILURE" if permanent else "DELIVERY_FAILED"
-    )
+    attempt.response_code = "PERMANENT_FAILURE" if permanent else "DELIVERY_FAILED"
     attempt.error_message = safe_error
 
     delivery.last_error = safe_error
@@ -379,9 +366,7 @@ def mark_notification_delivery_failed(
         delivery.next_attempt_at = None
     else:
         delivery.delivery_status = "PENDING"
-        delivery.next_attempt_at = now + timedelta(
-            seconds=retry_delay_seconds
-        )
+        delivery.next_attempt_at = now + timedelta(seconds=retry_delay_seconds)
 
     db.flush()
 

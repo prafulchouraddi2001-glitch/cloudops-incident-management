@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -24,7 +23,7 @@ def test_admin_can_view_incident_summary(mock_db, monkeypatch):
         lambda db, user_id: {"ADMIN"},
     )
     monkeypatch.setattr(
-         analytics,
+        analytics,
         "get_incident_summary",
         lambda **kwargs: expected,
     )
@@ -133,7 +132,7 @@ def test_incident_summary_passes_all_filters(
         lambda db, user_id: {"ADMIN"},
     )
     monkeypatch.setattr(
-         analytics,
+        analytics,
         "get_incident_summary",
         mock_summary,
     )
@@ -172,6 +171,7 @@ def test_invalid_date_range_is_rejected(mock_db, monkeypatch):
             start_date=datetime(2026, 12, 31, tzinfo=UTC),
             end_date=datetime(2026, 1, 1, tzinfo=UTC),
         )
+
 
 def test_admin_can_view_incident_resolution_metrics(
     mock_db,

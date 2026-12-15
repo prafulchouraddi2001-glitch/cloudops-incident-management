@@ -1,4 +1,3 @@
-
 import json
 import logging
 
@@ -118,8 +117,7 @@ def test_json_formatter_redacts_sensitive_extra_fields():
 def test_json_formatter_redacts_credentials_from_exception():
     try:
         raise ValueError(
-            "Request failed: https://user:password123@example.com "
-            "with Bearer abc.def.ghi"
+            "Request failed: https://user:password123@example.com with Bearer abc.def.ghi"
         )
     except ValueError:
         import sys

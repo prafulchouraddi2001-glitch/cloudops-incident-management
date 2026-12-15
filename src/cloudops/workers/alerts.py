@@ -1,4 +1,3 @@
-
 import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -23,13 +22,13 @@ logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 5
 BASE_RETRY_DELAY_SECONDS = 10
 
+
 def _get_safe_processing_error(exc: Exception) -> str:
     if isinstance(exc, AlertPermanentProcessingError):
         return str(exc)
 
-    return (
-        f"Unexpected alert processing error ({type(exc).__name__})."
-    )
+    return f"Unexpected alert processing error ({type(exc).__name__})."
+
 
 def _record_processing_failure(
     db: Session,
@@ -37,11 +36,7 @@ def _record_processing_failure(
     error_message: str,
     permanent: bool = False,
 ) -> dict:
-    statement = (
-        select(Alert)
-        .where(Alert.id == alert_id)
-        .with_for_update()
-    )
+    statement = select(Alert).where(Alert.id == alert_id).with_for_update()
 
     alert = db.scalar(statement)
 
@@ -82,13 +77,9 @@ def _record_processing_failure(
             execution = "FAILED"
 
         else:
-            delay_seconds = BASE_RETRY_DELAY_SECONDS * (
-                2 ** (alert.retry_count - 1)
-            )
+            delay_seconds = BASE_RETRY_DELAY_SECONDS * (2 ** (alert.retry_count - 1))
 
-            alert.next_retry_at = now + timedelta(
-                seconds=delay_seconds
-            )
+            alert.next_retry_at = now + timedelta(seconds=delay_seconds)
 
             create_alert_dispatch_event(
                 db=db,
@@ -121,9 +112,7 @@ def _record_processing_failure(
         "alert_id": str(alert_id),
         "retry_count": alert.retry_count,
         "next_retry_at": (
-            alert.next_retry_at.isoformat()
-            if alert.next_retry_at is not None
-            else None
+            alert.next_retry_at.isoformat() if alert.next_retry_at is not None else None
         ),
         "processing_status": alert.processing_status,
         "reason": error_message,
@@ -184,8 +173,7 @@ def process_alert_task(alert_id: str) -> dict:
         db.rollback()
 
         logger.error(
-            "Unexpected alert processing failure for alert %s "
-            "(error_type=%s)",
+            "Unexpected alert processing failure for alert %s (error_type=%s)",
             alert_id,
             type(exc).__name__,
         )

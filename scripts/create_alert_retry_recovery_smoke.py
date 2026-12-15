@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -42,12 +41,8 @@ def main():
             severity="HIGH",
             title=f"Temporary recovery test alert {suffix}",
             payload={
-                "error_message": (
-                    "Live retry-and-recovery verification"
-                ),
-                "correlation_key": (
-                    f"live-retry-recovery-{suffix}"
-                ),
+                "error_message": ("Live retry-and-recovery verification"),
+                "correlation_key": (f"live-retry-recovery-{suffix}"),
             },
             processing_status="PENDING",
             retry_count=1,

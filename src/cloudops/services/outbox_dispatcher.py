@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -39,9 +38,7 @@ def dispatch_outbox_events(
 
     for event_id, lease_until, payload in claimed_events:
         if lease_until is None:
-            raise RuntimeError(
-                f"Outbox event {event_id} has no lease expiry."
-            )
+            raise RuntimeError(f"Outbox event {event_id} has no lease expiry.")
 
         try:
             if not isinstance(payload, dict):
@@ -50,9 +47,7 @@ def dispatch_outbox_events(
             alert_id = payload.get("alert_id")
 
             if not isinstance(alert_id, str):
-                raise ValueError(
-                    "Outbox event payload must contain a string alert_id."
-                )
+                raise ValueError("Outbox event payload must contain a string alert_id.")
 
             # Validate the alert identifier before publishing.
             alert_id = str(UUID(alert_id))

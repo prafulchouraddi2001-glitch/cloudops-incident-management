@@ -140,6 +140,7 @@ def test_require_roles_rejects_unauthorized_user(
 
     db.commit.assert_called_once()
 
+
 def test_get_bearer_token_rejects_missing_credentials(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -166,6 +167,7 @@ def test_get_bearer_token_rejects_missing_credentials(
     )
 
     db.commit.assert_called_once()
+
 
 def test_get_current_user_rejects_non_string_subject(
     monkeypatch: pytest.MonkeyPatch,

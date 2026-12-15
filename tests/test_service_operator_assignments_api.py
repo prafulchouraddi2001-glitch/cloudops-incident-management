@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -80,9 +79,7 @@ def test_admin_can_assign_operator(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{service_id}/operators/{operator_id}"
-        )
+        response = client.post(f"/api/v1/services/{service_id}/operators/{operator_id}")
 
     assert response.status_code == 201
     assert response.json()["service_id"] == str(service_id)
@@ -109,9 +106,7 @@ def test_non_admin_cannot_manage_operator_assignments(
 
     with make_client([role]) as client:
         if method == "get":
-            response = client.get(
-                f"/api/v1/services/{service_id}/operators"
-            )
+            response = client.get(f"/api/v1/services/{service_id}/operators")
         else:
             response = getattr(client, method)(
                 f"/api/v1/services/{service_id}/operators/{operator_id}"
@@ -143,9 +138,7 @@ def test_admin_can_list_service_operators(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.get(
-            f"/api/v1/services/{service_id}/operators"
-        )
+        response = client.get(f"/api/v1/services/{service_id}/operators")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
@@ -171,9 +164,7 @@ def test_admin_can_remove_operator_assignment(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.delete(
-            f"/api/v1/services/{service_id}/operators/{operator_id}"
-        )
+        response = client.delete(f"/api/v1/services/{service_id}/operators/{operator_id}")
 
     assert response.status_code == 204
     assert response.content == b""
@@ -198,14 +189,10 @@ def test_duplicate_assignment_returns_conflict(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{uuid4()}/operators/{uuid4()}"
-        )
+        response = client.post(f"/api/v1/services/{uuid4()}/operators/{uuid4()}")
 
     assert response.status_code == 409
-    assert response.json()["detail"] == (
-        "This operator is already assigned to the service."
-    )
+    assert response.json()["detail"] == ("This operator is already assigned to the service.")
 
     mock_db.rollback.assert_called_once()
     mock_db.commit.assert_not_called()
@@ -225,9 +212,7 @@ def test_missing_service_returns_404(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{uuid4()}/operators/{uuid4()}"
-        )
+        response = client.post(f"/api/v1/services/{uuid4()}/operators/{uuid4()}")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Service not found."
@@ -249,14 +234,10 @@ def test_user_without_operator_role_returns_422(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.post(
-            f"/api/v1/services/{uuid4()}/operators/{uuid4()}"
-        )
+        response = client.post(f"/api/v1/services/{uuid4()}/operators/{uuid4()}")
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "The selected user does not have the OPERATOR role."
-    )
+    assert response.json()["detail"] == ("The selected user does not have the OPERATOR role.")
 
     mock_db.rollback.assert_called_once()
 
@@ -278,13 +259,9 @@ def test_removing_missing_assignment_returns_404(
     )
 
     with make_client(["ADMIN"]) as client:
-        response = client.delete(
-            f"/api/v1/services/{uuid4()}/operators/{uuid4()}"
-        )
+        response = client.delete(f"/api/v1/services/{uuid4()}/operators/{uuid4()}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == (
-        "The operator is not assigned to this service."
-    )
+    assert response.json()["detail"] == ("The operator is not assigned to this service.")
 
     mock_db.rollback.assert_called_once()

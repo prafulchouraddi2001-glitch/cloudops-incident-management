@@ -23,6 +23,7 @@ def test_worker_rejects_invalid_notification_uuid(monkeypatch):
     assert result["reason"] == "Invalid notification or lock UUID."
     factory.assert_not_called()
 
+
 def test_worker_skips_notification_with_invalid_lease(
     monkeypatch,
 ):
@@ -59,6 +60,7 @@ def test_worker_skips_notification_with_invalid_lease(
     mock_session.rollback.assert_called_once()
     mock_session.commit.assert_not_called()
     mock_session.close.assert_called_once()
+
 
 def test_worker_sends_email_and_marks_delivery_successful(
     monkeypatch,
@@ -160,8 +162,7 @@ def test_worker_sends_email_and_marks_delivery_successful(
         notifications,
         "mark_notification_delivery_delivered",
         lambda **kwargs: (
-            kwargs["notification_id"] == notification_id
-            and kwargs["lock_token"] == execution_token
+            kwargs["notification_id"] == notification_id and kwargs["lock_token"] == execution_token
         ),
     )
 
@@ -182,6 +183,7 @@ def test_worker_sends_email_and_marks_delivery_successful(
     assert mock_session.commit.call_count == 2
     mock_session.rollback.assert_not_called()
     mock_session.close.assert_called_once()
+
 
 def test_worker_logs_permanent_notification_failure(
     monkeypatch,
@@ -276,6 +278,7 @@ def test_worker_logs_permanent_notification_failure(
     assert mock_session.commit.call_count == 2
     mock_session.close.assert_called_once()
 
+
 def test_worker_skips_duplicate_execution_without_sending_email(
     monkeypatch,
 ):
@@ -318,8 +321,7 @@ def test_worker_skips_duplicate_execution_without_sending_email(
     assert result["execution"] == "SKIPPED"
     assert result["notification_id"] == str(notification_id)
     assert (
-        result["reason"]
-        == "Notification execution is already claimed or lease is no longer valid."
+        result["reason"] == "Notification execution is already claimed or lease is no longer valid."
     )
 
     context_lookup.assert_not_called()

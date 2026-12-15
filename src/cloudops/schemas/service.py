@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from uuid import UUID
 
@@ -20,6 +19,7 @@ class ServiceCreate(BaseModel):
             raise ValueError("Field cannot be empty or whitespace")
 
         return value
+
 
 class ServiceUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=150)
@@ -50,6 +50,7 @@ class ServiceUpdate(BaseModel):
                 raise ValueError(f"{field} cannot be null")
 
         return self
+
 
 class ServiceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

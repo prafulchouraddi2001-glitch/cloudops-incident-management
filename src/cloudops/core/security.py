@@ -58,6 +58,7 @@ def decode_access_token(token: str) -> dict[str, Any]:
         algorithms=[settings.jwt_algorithm],
     )
 
+
 def create_refresh_token() -> str:
     """Generate a cryptographically secure refresh token."""
     return secrets.token_urlsafe(64)

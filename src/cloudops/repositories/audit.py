@@ -32,6 +32,7 @@ def create_audit_log(
 
     return audit_log
 
+
 def get_audit_logs(
     db: Session,
     actor_id: UUID | None = None,
@@ -53,9 +54,7 @@ def get_audit_logs(
         statement = statement.where(AuditLog.action == action)
 
     if resource_type is not None:
-        statement = statement.where(
-            AuditLog.resource_type == resource_type
-        )
+        statement = statement.where(AuditLog.resource_type == resource_type)
 
     if resource_id is not None:
         statement = statement.where(AuditLog.resource_id == resource_id)
@@ -64,22 +63,18 @@ def get_audit_logs(
         statement = statement.where(AuditLog.request_id == request_id)
 
     if created_after is not None:
-        statement = statement.where(
-            AuditLog.created_at >= created_after
-        )
+        statement = statement.where(AuditLog.created_at >= created_after)
 
     if created_before is not None:
-        statement = statement.where(
-            AuditLog.created_at <= created_before
-        )
+        statement = statement.where(AuditLog.created_at <= created_before)
     statement = (
-        statement
-        .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+        statement.order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
         .limit(limit)
         .offset(offset)
     )
 
     return list(db.scalars(statement).all())
+
 
 def get_audit_log_by_id(
     db: Session,

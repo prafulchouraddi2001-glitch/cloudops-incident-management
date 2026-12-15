@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy import delete
@@ -31,9 +30,7 @@ def main():
 
         # Verify that every record belongs to this exact test.
         if not all((user, service, config, alert, incident)):
-            raise RuntimeError(
-                "Cleanup aborted: one or more expected records are missing."
-            )
+            raise RuntimeError("Cleanup aborted: one or more expected records are missing.")
 
         if (
             not user.email.startswith("health-smoke-")
@@ -48,18 +45,12 @@ def main():
             or incident.service_id != SERVICE_ID
             or incident.status != "RESOLVED"
         ):
-            raise RuntimeError(
-                "Cleanup aborted: test record identity or state mismatch."
-            )
+            raise RuntimeError("Cleanup aborted: test record identity or state mismatch.")
 
         print("Verified temporary test records.")
         print("Beginning cleanup...")
 
-        result = db.execute(
-            delete(IncidentEvent).where(
-                IncidentEvent.incident_id == INCIDENT_ID
-            )
-        )
+        result = db.execute(delete(IncidentEvent).where(IncidentEvent.incident_id == INCIDENT_ID))
         print("Incident events deleted:", result.rowcount)
 
         result = db.execute(
@@ -81,9 +72,7 @@ def main():
         print("Incidents deleted:", result.rowcount)
 
         result = db.execute(
-            delete(HealthCheckResult).where(
-                HealthCheckResult.config_id == CONFIG_ID
-            )
+            delete(HealthCheckResult).where(HealthCheckResult.config_id == CONFIG_ID)
         )
         print("Health-check results deleted:", result.rowcount)
 
@@ -103,9 +92,7 @@ def main():
         )
         print("Services deleted:", result.rowcount)
 
-        result = db.execute(
-            delete(User).where(User.id == USER_ID)
-        )
+        result = db.execute(delete(User).where(User.id == USER_ID))
         print("Temporary users deleted:", result.rowcount)
 
         db.commit()

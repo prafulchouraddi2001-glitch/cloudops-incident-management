@@ -66,8 +66,6 @@ def retrieve_audit_log(
     )
 
     if audit_log is None:
-        raise AuditLogNotFoundError(
-            f"Audit log '{audit_id}' was not found."
-        )
+        raise AuditLogNotFoundError(f"Audit log '{audit_id}' was not found.")
 
     return audit_log

@@ -1,4 +1,3 @@
-
 from sqlalchemy.orm import Session
 
 from cloudops.core.config import get_settings
@@ -21,10 +20,7 @@ def dispatch_pending_notifications(
         max_attempts=settings.notification_max_attempts,
     )
 
-    claimed_deliveries = [
-        (delivery.id, delivery.lock_token)
-        for delivery in deliveries
-    ]
+    claimed_deliveries = [(delivery.id, delivery.lock_token) for delivery in deliveries]
 
     # Commit delivery leases and attempts before publishing tasks.
     db.commit()
@@ -34,9 +30,7 @@ def dispatch_pending_notifications(
 
     for notification_id, lock_token in claimed_deliveries:
         if lock_token is None:
-            raise RuntimeError(
-                f"Notification {notification_id} has no lock token."
-            )
+            raise RuntimeError(f"Notification {notification_id} has no lock token.")
 
         try:
             enqueue_task(
@@ -48,10 +42,7 @@ def dispatch_pending_notifications(
             db.rollback()
 
             # Store only the exception type, never raw broker messages.
-            safe_error = (
-                f"Notification task publishing failed "
-                f"({type(exc).__name__})."
-            )
+            safe_error = f"Notification task publishing failed ({type(exc).__name__})."
 
             updated = mark_notification_delivery_failed(
                 db=db,
@@ -59,9 +50,7 @@ def dispatch_pending_notifications(
                 lock_token=lock_token,
                 error_message=safe_error,
                 max_attempts=settings.notification_max_attempts,
-                retry_delay_seconds=(
-                    settings.notification_retry_delay_seconds
-                ),
+                retry_delay_seconds=(settings.notification_retry_delay_seconds),
             )
 
             if not updated:

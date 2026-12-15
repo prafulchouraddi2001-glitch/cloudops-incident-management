@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -464,6 +463,7 @@ def test_logout_user_session_revokes_token_family(
         resource_id=user_id,
         metadata={},
     )
+
 
 def test_logout_unknown_token_is_safe(
     monkeypatch: pytest.MonkeyPatch,

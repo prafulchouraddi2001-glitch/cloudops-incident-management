@@ -93,10 +93,7 @@ def test_rate_limit_uses_separate_key_per_integration(
     rate_limit.check_rate_limit(first_integration)
     rate_limit.check_rate_limit(second_integration)
 
-    keys = [
-        call.args[2]
-        for call in redis_client.eval.call_args_list
-    ]
+    keys = [call.args[2] for call in redis_client.eval.call_args_list]
 
     assert keys == [
         f"alert-ingestion:{first_integration}",

@@ -48,6 +48,7 @@ class ServiceNotFoundError(Exception):
 class ServiceInactiveError(Exception):
     """Raised when an integration is created for an inactive service."""
 
+
 class InvalidAlertIntegrationCredentialError(Exception):
     """Raised when an integration credential is invalid."""
 
@@ -62,14 +63,10 @@ def create_integration(
     service = get_service_by_id(db, service_id)
 
     if service is None:
-        raise ServiceNotFoundError(
-            f"Service '{service_id}' was not found."
-        )
+        raise ServiceNotFoundError(f"Service '{service_id}' was not found.")
 
     if not service.is_active:
-        raise ServiceInactiveError(
-            f"Service '{service_id}' is inactive."
-        )
+        raise ServiceInactiveError(f"Service '{service_id}' is inactive.")
 
     credential = create_refresh_token()
 
@@ -105,9 +102,7 @@ def list_integrations(
     offset: int = 0,
 ) -> list[AlertIntegration]:
     if get_service_by_id(db, service_id) is None:
-        raise ServiceNotFoundError(
-            f"Service '{service_id}' was not found."
-        )
+        raise ServiceNotFoundError(f"Service '{service_id}' was not found.")
 
     return get_alert_integrations(
         db,
@@ -124,9 +119,7 @@ def retrieve_integration(
     integration = get_alert_integration_by_id(db, integration_id)
 
     if integration is None:
-        raise AlertIntegrationNotFoundError(
-            f"Alert integration '{integration_id}' was not found."
-        )
+        raise AlertIntegrationNotFoundError(f"Alert integration '{integration_id}' was not found.")
 
     return integration
 
@@ -173,9 +166,7 @@ def deactivate_integration(
     integration = retrieve_integration(db, integration_id)
 
     if integration.revoked_at is not None:
-        raise AlertIntegrationRevokedError(
-            "A revoked integration cannot be deactivated."
-        )
+        raise AlertIntegrationRevokedError("A revoked integration cannot be deactivated.")
 
     if not integration.is_active:
         return integration
@@ -206,9 +197,7 @@ def reactivate_integration(
     integration = retrieve_integration(db, integration_id)
 
     if integration.revoked_at is not None:
-        raise AlertIntegrationRevokedError(
-            "A revoked integration cannot be reactivated."
-        )
+        raise AlertIntegrationRevokedError("A revoked integration cannot be reactivated.")
 
     if integration.is_active:
         return integration
@@ -264,14 +253,13 @@ def revoke_integration(
 
     return integration
 
+
 def authenticate_integration(
     db: Session,
     credential: str,
 ) -> AlertIntegration:
     if not credential:
-        raise InvalidAlertIntegrationCredentialError(
-            "Invalid integration credential."
-        )
+        raise InvalidAlertIntegrationCredentialError("Invalid integration credential.")
 
     integration = get_alert_integration_by_credential_hash(
         db=db,
@@ -279,19 +267,13 @@ def authenticate_integration(
     )
 
     if integration is None:
-        raise InvalidAlertIntegrationCredentialError(
-            "Invalid integration credential."
-        )
+        raise InvalidAlertIntegrationCredentialError("Invalid integration credential.")
 
     if integration.revoked_at is not None:
-        raise AlertIntegrationRevokedError(
-            "The integration has been revoked."
-        )
+        raise AlertIntegrationRevokedError("The integration has been revoked.")
 
     if not integration.is_active:
-        raise AlertIntegrationInactiveError(
-            "The integration is inactive."
-        )
+        raise AlertIntegrationInactiveError("The integration is inactive.")
 
     update_alert_integration_last_used(
         db=db,

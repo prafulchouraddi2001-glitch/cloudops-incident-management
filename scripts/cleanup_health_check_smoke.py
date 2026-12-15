@@ -18,9 +18,7 @@ def main():
 
     try:
         result = db.execute(
-            delete(HealthCheckResult).where(
-                HealthCheckResult.config_id == CONFIG_ID
-            )
+            delete(HealthCheckResult).where(HealthCheckResult.config_id == CONFIG_ID)
         )
         print("Results deleted:", result.rowcount)
 
@@ -40,9 +38,7 @@ def main():
         )
         print("Services deleted:", result.rowcount)
 
-        result = db.execute(
-            delete(User).where(User.id == USER_ID)
-        )
+        result = db.execute(delete(User).where(User.id == USER_ID))
         print("Temporary users deleted:", result.rowcount)
 
         db.commit()

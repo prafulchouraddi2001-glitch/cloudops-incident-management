@@ -1,4 +1,3 @@
-
 from uuid import uuid4
 
 from sqlalchemy import select
@@ -178,9 +177,7 @@ def main():
 
         event_types = list(
             db.scalars(
-                select(IncidentEvent.event_type).where(
-                    IncidentEvent.incident_id == incident.id
-                )
+                select(IncidentEvent.event_type).where(IncidentEvent.incident_id == incident.id)
             ).all()
         )
 

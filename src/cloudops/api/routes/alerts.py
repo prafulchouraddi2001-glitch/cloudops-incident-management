@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from uuid import UUID
 
@@ -126,17 +125,11 @@ def get_alerts_endpoint(
     end_date: datetime | None = None,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ):
 
-    if (
-        start_date is not None
-        and end_date is not None
-        and start_date > end_date
-    ):
+    if start_date is not None and end_date is not None and start_date > end_date:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="start_date must not be later than end_date.",
@@ -170,9 +163,7 @@ def get_alerts_endpoint(
 )
 def get_alert_endpoint(
     alert_id: UUID,
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ):
     try:

@@ -72,6 +72,7 @@ def test_get_incident_summary_with_filters():
     assert "incidents.opened_at <=" in sql
     assert "GROUP BY incidents.severity, incidents.status" in sql
 
+
 def test_get_incident_resolution_metrics():
     db = MagicMock()
     db.execute.return_value.one.return_value = SimpleNamespace(

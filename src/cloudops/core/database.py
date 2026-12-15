@@ -1,4 +1,3 @@
-
 from collections.abc import Generator
 from functools import lru_cache
 

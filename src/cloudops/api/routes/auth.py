@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -173,6 +172,7 @@ def logout(
             detail="Unable to complete logout.",
         ) from None
 
+
 @router.get(
     "/me",
     response_model=UserResponse,
@@ -181,6 +181,7 @@ def get_me(
     current_user: User = Depends(get_current_user),
 ) -> User:
     return current_user
+
 
 @router.patch(
     "/me",

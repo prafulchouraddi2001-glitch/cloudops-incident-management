@@ -26,9 +26,7 @@ from cloudops.core.url_security import (
 )
 def test_rejects_unsafe_service_urls(url, monkeypatch):
     def fake_getaddrinfo(host, port, type):
-        return [
-            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))
-        ]
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))]
 
     monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
 
@@ -123,6 +121,7 @@ def test_resolves_public_hostname_to_validated_ip(monkeypatch):
 def test_resolves_public_ipv6_literal():
     from cloudops.core.url_security import resolve_public_service_url
 
-    assert resolve_public_service_url(
-        "https://[2001:4860:4860::8888]/health"
-    ) == ("2001:4860:4860::8888", "2001:4860:4860::8888")
+    assert resolve_public_service_url("https://[2001:4860:4860::8888]/health") == (
+        "2001:4860:4860::8888",
+        "2001:4860:4860::8888",
+    )

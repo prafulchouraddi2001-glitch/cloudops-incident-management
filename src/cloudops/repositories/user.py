@@ -16,6 +16,7 @@ def get_user_by_id(
 ) -> User | None:
     return db.get(User, user_id)
 
+
 def lock_user_by_id(
     db: Session,
     user_id: UUID,
@@ -28,6 +29,7 @@ def lock_user_by_id(
     )
 
     return db.scalar(statement)
+
 
 def list_users(
     db: Session,
@@ -46,10 +48,7 @@ def list_users(
 
     if normalized_search:
         escaped_search = (
-            normalized_search
-            .replace("\\", "\\\\")
-            .replace("%", r"\%")
-            .replace("_", r"\_")
+            normalized_search.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
         )
         search_pattern = f"%{escaped_search}%"
 
@@ -73,10 +72,7 @@ def list_users(
         statement = statement.where(*filters)
 
     statement = (
-        statement
-        .order_by(User.created_at.desc(), User.id.desc())
-        .limit(limit)
-        .offset(offset)
+        statement.order_by(User.created_at.desc(), User.id.desc()).limit(limit).offset(offset)
     )
 
     users = list(db.scalars(statement).all())
@@ -98,21 +94,16 @@ def get_user_roles_by_ids(
         .order_by(UserRole.user_id, Role.name)
     )
 
-    result: dict[UUID, list[str]] = {
-        user_id: [] for user_id in user_ids
-    }
+    result: dict[UUID, list[str]] = {user_id: [] for user_id in user_ids}
 
     for user_id, role_name in db.execute(statement):
         result[user_id].append(role_name)
 
     return result
 
+
 def lock_admin_role(db: Session) -> Role | None:
-    statement = (
-        select(Role)
-        .where(Role.name == "ADMIN")
-        .with_for_update()
-    )
+    statement = select(Role).where(Role.name == "ADMIN").with_for_update()
 
     return db.scalar(statement)
 
@@ -129,6 +120,7 @@ def count_active_admins(db: Session) -> int:
     )
 
     return db.scalar(statement) or 0
+
 
 def get_roles_by_names(
     db: Session,
@@ -149,9 +141,7 @@ def replace_user_roles(
     user_id: UUID,
     role_ids: list[UUID],
 ) -> None:
-    delete_statement = delete(UserRole).where(
-        UserRole.user_id == user_id
-    )
+    delete_statement = delete(UserRole).where(UserRole.user_id == user_id)
     db.execute(delete_statement)
 
     db.add_all(
@@ -165,6 +155,7 @@ def replace_user_roles(
     )
 
     db.flush()
+
 
 def revoke_user_refresh_sessions(
     db: Session,

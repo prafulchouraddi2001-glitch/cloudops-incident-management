@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -89,9 +88,7 @@ def create_service_endpoint(
 def get_services_endpoint(
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> list[Service]:
     return list_services(
@@ -107,9 +104,7 @@ def get_services_endpoint(
 )
 def get_service_endpoint(
     service_id: UUID,
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR", "VIEWER")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR", "VIEWER")),
     db: Session = Depends(get_db),
 ) -> Service:
     service = retrieve_service(db, service_id)
@@ -119,7 +114,6 @@ def get_service_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Service not found.",
         )
-
 
     return service
 
@@ -131,9 +125,7 @@ def get_service_endpoint(
 def update_service_endpoint(
     service_id: UUID,
     service_data: ServiceUpdate,
-    current_user: User = Depends(
-        require_roles("ADMIN", "OPERATOR")
-    ),
+    current_user: User = Depends(require_roles("ADMIN", "OPERATOR")),
     db: Session = Depends(get_db),
 ) -> Service:
     try:
@@ -293,6 +285,7 @@ def remove_operator_assignment_endpoint(
             detail="The operator assignment could not be removed because of a data conflict.",
         ) from None
 
+
 @router.delete(
     "/{service_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -319,6 +312,7 @@ def deactivate_service_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Service not found.",
         ) from None
+
 
 @router.post(
     "/{service_id}/reactivate",

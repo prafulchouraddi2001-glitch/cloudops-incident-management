@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -122,9 +121,7 @@ def test_incident_summary_with_filters(
     assert captured["severity"] == "HIGH"
     assert captured["incident_status"] == "OPEN"
     assert captured["start_date"] == datetime(2026, 1, 1, tzinfo=UTC)
-    assert captured["end_date"] == datetime(
-        2026, 12, 31, 23, 59, 59, tzinfo=UTC
-    )
+    assert captured["end_date"] == datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
 
 
 def test_incident_summary_permission_denied(
@@ -144,9 +141,7 @@ def test_incident_summary_permission_denied(
     response = client.get("/api/v1/analytics/incidents/summary")
 
     assert response.status_code == 403
-    assert response.json()["detail"] == (
-        "You are not authorized to view incident analytics."
-    )
+    assert response.json()["detail"] == ("You are not authorized to view incident analytics.")
 
 
 def test_incident_summary_invalid_date_range(client_factory):
@@ -161,9 +156,8 @@ def test_incident_summary_invalid_date_range(client_factory):
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "start_date cannot be later than end_date."
-    )
+    assert response.json()["detail"] == ("start_date cannot be later than end_date.")
+
 
 def test_incident_resolution_metrics_success(
     client_factory,
@@ -182,12 +176,11 @@ def test_incident_resolution_metrics_success(
 
     client = client_factory(["ADMIN"])
 
-    response = client.get(
-        "/api/v1/analytics/incidents/resolution-metrics"
-    )
+    response = client.get("/api/v1/analytics/incidents/resolution-metrics")
 
     assert response.status_code == 200
     assert response.json() == expected
+
 
 def test_resolution_metrics_with_filters(
     client_factory,
@@ -226,12 +219,9 @@ def test_resolution_metrics_with_filters(
     assert captured["actor_id"] == admin_user.id
     assert captured["service_id"] == service_id
     assert captured["severity"] == "HIGH"
-    assert captured["start_date"] == datetime(
-        2026, 1, 1, tzinfo=UTC
-    )
-    assert captured["end_date"] == datetime(
-        2026, 12, 31, 23, 59, 59, tzinfo=UTC
-    )
+    assert captured["start_date"] == datetime(2026, 1, 1, tzinfo=UTC)
+    assert captured["end_date"] == datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
+
 
 def test_resolution_metrics_permission_denied(
     client_factory,
@@ -247,14 +237,11 @@ def test_resolution_metrics_permission_denied(
 
     client = client_factory(["VIEWER"])
 
-    response = client.get(
-        "/api/v1/analytics/incidents/resolution-metrics"
-    )
+    response = client.get("/api/v1/analytics/incidents/resolution-metrics")
 
     assert response.status_code == 403
-    assert response.json()["detail"] == (
-        "You are not authorized to view incident analytics."
-    )
+    assert response.json()["detail"] == ("You are not authorized to view incident analytics.")
+
 
 def test_resolution_metrics_invalid_date_range(
     client_factory,
@@ -270,6 +257,4 @@ def test_resolution_metrics_invalid_date_range(
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "start_date cannot be later than end_date."
-    )
+    assert response.json()["detail"] == ("start_date cannot be later than end_date.")

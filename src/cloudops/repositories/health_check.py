@@ -126,8 +126,7 @@ def get_health_check_results(
         )
 
     statement = (
-        statement
-        .order_by(
+        statement.order_by(
             HealthCheckResult.checked_at.desc(),
             HealthCheckResult.id.desc(),
         )
@@ -137,24 +136,17 @@ def get_health_check_results(
 
     return list(db.scalars(statement).all())
 
+
 def get_health_check_summary(
     db: Session,
     service_id: UUID,
 ) -> dict:
     statement = select(
         func.count(HealthCheckResult.id).label("total_checks"),
-        func.count()
-        .filter(HealthCheckResult.status == "SUCCESS")
-        .label("successful_checks"),
-        func.count()
-        .filter(HealthCheckResult.status == "FAILURE")
-        .label("failed_checks"),
-        func.count()
-        .filter(HealthCheckResult.status == "TIMEOUT")
-        .label("timed_out_checks"),
-        func.avg(HealthCheckResult.response_time_ms).label(
-            "average_response_time_ms"
-        ),
+        func.count().filter(HealthCheckResult.status == "SUCCESS").label("successful_checks"),
+        func.count().filter(HealthCheckResult.status == "FAILURE").label("failed_checks"),
+        func.count().filter(HealthCheckResult.status == "TIMEOUT").label("timed_out_checks"),
+        func.avg(HealthCheckResult.response_time_ms).label("average_response_time_ms"),
     ).where(
         HealthCheckResult.service_id == service_id,
     )
@@ -168,9 +160,9 @@ def get_health_check_summary(
         )
         .where(HealthCheckResult.service_id == service_id)
         .order_by(
-                HealthCheckResult.checked_at.desc(),
-                HealthCheckResult.id.desc(),
-            )
+            HealthCheckResult.checked_at.desc(),
+            HealthCheckResult.id.desc(),
+        )
         .limit(1)
     )
 
@@ -187,16 +179,12 @@ def get_health_check_summary(
         "failed_checks": summary.failed_checks,
         "timed_out_checks": summary.timed_out_checks,
         "success_rate_percent": (
-            round(successful_checks / total_checks * 100, 2)
-            if total_checks
-            else 0.0
+            round(successful_checks / total_checks * 100, 2) if total_checks else 0.0
         ),
         "average_response_time_ms": (
             float(summary.average_response_time_ms)
             if summary.average_response_time_ms is not None
             else None
         ),
-        "last_checked_at": (
-            latest_result.checked_at if latest_result else None
-        ),
+        "last_checked_at": (latest_result.checked_at if latest_result else None),
     }

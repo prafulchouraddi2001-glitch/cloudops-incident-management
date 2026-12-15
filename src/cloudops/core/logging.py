@@ -1,4 +1,3 @@
-
 import json
 import logging
 import logging.config
@@ -50,9 +49,7 @@ _SENSITIVE_VALUE_PATTERN = re.compile(
     r"(\s*[:=]\s*)([^\s,;]+)"
 )
 
-_BEARER_PATTERN = re.compile(
-    r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+"
-)
+_BEARER_PATTERN = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+")
 
 _URL_CREDENTIAL_PATTERN = re.compile(
     r"(?i)\b([a-z][a-z0-9+.-]*://)"
@@ -84,10 +81,7 @@ def _sanitize_value(value: Any) -> Any:
             key_string = str(key)
             normalized_key = key_string.lower().replace("-", "_")
 
-            if any(
-                part in normalized_key
-                for part in _SENSITIVE_FIELD_PARTS
-            ):
+            if any(part in normalized_key for part in _SENSITIVE_FIELD_PARTS):
                 sanitized[key] = "[REDACTED]"
             else:
                 sanitized[key] = _sanitize_value(item)
@@ -117,21 +111,14 @@ class JSONFormatter(logging.Formatter):
         }
 
         if record.exc_info:
-            log_entry["exception"] = _redact_text(
-                self.formatException(record.exc_info)
-            )
+            log_entry["exception"] = _redact_text(self.formatException(record.exc_info))
 
         if record.stack_info:
-            log_entry["stack"] = _redact_text(
-                self.formatStack(record.stack_info)
-            )
+            log_entry["stack"] = _redact_text(self.formatStack(record.stack_info))
 
         for key, value in record.__dict__.items():
             if key not in _STANDARD_RECORD_FIELDS and not key.startswith("_"):
-                if any(
-                    part in key.lower()
-                    for part in _SENSITIVE_FIELD_PARTS
-                ):
+                if any(part in key.lower() for part in _SENSITIVE_FIELD_PARTS):
                     log_entry[key] = "[REDACTED]"
                 else:
                     log_entry[key] = _sanitize_value(value)

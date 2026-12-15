@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy import select
@@ -54,9 +53,7 @@ def assign_operator(
     if operator is None or not operator.is_active:
         raise OperatorNotFoundError("Operator not found or inactive.")
 
-    operator_role = db.scalar(
-        select(Role.id).where(Role.name == "OPERATOR")
-    )
+    operator_role = db.scalar(select(Role.id).where(Role.name == "OPERATOR"))
 
     if operator_role is None:
         raise UserIsNotOperatorError("OPERATOR role is not configured.")
@@ -67,9 +64,7 @@ def assign_operator(
     )
 
     if role_assignment is None:
-        raise UserIsNotOperatorError(
-            "The selected user does not have the OPERATOR role."
-        )
+        raise UserIsNotOperatorError("The selected user does not have the OPERATOR role.")
 
     existing_assignment = get_assignment(
         db,
@@ -78,9 +73,7 @@ def assign_operator(
     )
 
     if existing_assignment is not None:
-        raise AssignmentAlreadyExistsError(
-            "This operator is already assigned to the service."
-        )
+        raise AssignmentAlreadyExistsError("This operator is already assigned to the service.")
 
     assignment = create_assignment(
         db=db,
@@ -116,9 +109,7 @@ def remove_operator_assignment(
     )
 
     if assignment is None:
-        raise AssignmentNotFoundError(
-            "The operator is not assigned to this service."
-        )
+        raise AssignmentNotFoundError("The operator is not assigned to this service.")
 
     delete_assignment(db, assignment)
 
