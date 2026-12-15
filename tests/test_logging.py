@@ -196,3 +196,29 @@ def test_json_formatter_redacts_hyphenated_and_compound_secret_fields():
     assert payload["metadata"]["api-key"] == "[REDACTED]"
     assert payload["metadata"]["smtp-password"] == "[REDACTED]"
     assert payload["metadata"]["task_id"] == "task-789"
+
+
+def test_configure_logging_emits_structured_json_to_stdout(capsys):
+    configure_logging("INFO")
+
+    logger = logging.getLogger("cloudops.integration")
+
+    logger.info(
+        "Request processed",
+        extra={
+            "request_id": "request-123",
+            "service": "cloudops-api",
+            "password": "sensitive-value",
+        },
+    )
+
+    output = capsys.readouterr().out.strip()
+    payload = json.loads(output)
+
+    assert payload["level"] == "INFO"
+    assert payload["logger"] == "cloudops.integration"
+    assert payload["message"] == "Request processed"
+    assert payload["request_id"] == "request-123"
+    assert payload["service"] == "cloudops-api"
+    assert payload["password"] == "[REDACTED]"
+    assert "sensitive-value" not in output
