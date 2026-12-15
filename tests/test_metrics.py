@@ -111,3 +111,40 @@ def test_unmatched_request_records_duration_and_releases_gauge():
     assert (
         'cloudops_http_request_duration_seconds_count{endpoint="unmatched",method="GET"}'
     ) in metrics_response.text
+
+
+def test_unhandled_exception_increments_request_counter():
+    endpoint = "/metrics-test-error"
+
+    async def raise_server_error():
+        raise RuntimeError("Simulated server failure")
+
+    app.add_api_route(
+        endpoint,
+        raise_server_error,
+        methods=["GET"],
+    )
+
+    before = HTTP_REQUESTS_TOTAL.labels(
+        method="GET",
+        endpoint=endpoint,
+        status_code="500",
+    )._value.get()
+
+    try:
+        error_client = TestClient(app, raise_server_exceptions=False)
+        response = error_client.get(endpoint)
+
+        after = HTTP_REQUESTS_TOTAL.labels(
+            method="GET",
+            endpoint=endpoint,
+            status_code="500",
+        )._value.get()
+
+        assert response.status_code == 500
+        assert after == before + 1
+        assert HTTP_REQUESTS_IN_PROGRESS._value.get() == 0
+    finally:
+        app.router.routes[:] = [
+            route for route in app.router.routes if getattr(route, "path", None) != endpoint
+        ]

@@ -61,6 +61,20 @@ def create_app() -> FastAPI:
             ).inc()
 
             return response
+        except Exception:
+            endpoint = getattr(
+                request.scope.get("route"),
+                "path",
+                "unmatched",
+            )
+
+            HTTP_REQUESTS_TOTAL.labels(
+                method=method,
+                endpoint=endpoint,
+                status_code="500",
+            ).inc()
+
+            raise
         finally:
             HTTP_REQUEST_DURATION_SECONDS.labels(
                 method=method,
